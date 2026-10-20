@@ -228,6 +228,12 @@ export const ContentWrapper = styled.article`
       margin-top: 50px;
     }
   }
+
+  .page .page-menu-entry[id] {
+  scroll-margin-top: calc(
+    ${headerHeight} + var(--article-toolbar-height, 0px) + 16px
+  );
+}
 `
 
 export const InnerContentWrapper = styled.main`
@@ -301,6 +307,7 @@ export const OnThisPageButton = styled.button`
   column-gap: 10px;
   min-height: 44px;
   padding: 0 18px;
+  border: 2px solid ${colors.brandPrimaryDark};
   border-radius: 10px;
   background: ${colors.brandGrayLight};
   color: ${colors.brandDark};
