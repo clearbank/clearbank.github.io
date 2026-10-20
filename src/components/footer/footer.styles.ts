@@ -145,7 +145,7 @@ export const Copywrite = styled.p`
   max-width: calc(100% - 40px);
   margin: 0 20px;
   text-align: left;
-  font-size: 0.8em;
+  font-size: 0.7em;
   color: ${colors.brandPrimary};
 
   @media screen and (min-width: ${breakpoints.medium}) {
