@@ -129,7 +129,7 @@ const parentCategoryPath = parentCategory
           {pageTitle}
         </Styles.Title>
 
-        <div>
+        <div data-markdown-article>
           {data.pageContent.edges.map(({ node }, index: number) => {
             const filePath = `${config.header.githubDocsRoot}${node.fields.slug}.mdx`
 
