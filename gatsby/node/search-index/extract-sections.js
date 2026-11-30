@@ -276,5 +276,62 @@ module.exports = {
   stripMarkdownSyntax,
   normaliseWhitespace,
   splitIntoSections,
-  extractSections
+  extractSections,
+  extractWebhookReferences
+}
+
+function extractWebhookReferences (source) {
+  const compiler = mdx.createMdxAstCompiler({ remarkPlugins: [] })
+  const tree = compiler.parse(stripImports(source))
+  const references = []
+
+  const visitJsx = node => {
+    if (node.type === 'JSXElement') {
+      const opening = node.openingElement
+
+      if (
+        opening.name.type === 'JSXIdentifier' &&
+        opening.name.name === 'WebhookPlaceholder'
+      ) {
+        if (opening.attributes.some(attribute => attribute.type === 'JSXSpreadAttribute')) {
+          throw new Error('Cannot index WebhookPlaceholder with spread props.')
+        }
+
+        const attribute = opening.attributes.find(attribute =>
+          attribute.type === 'JSXAttribute' &&
+          attribute.name.name === 'render'
+        )
+
+        // Title-only placeholders do not render webhook MDX.
+        if (attribute) {
+          const value = attribute.value
+          const expression = value && value.type === 'JSXExpressionContainer'
+            ? value.expression
+            : value
+
+          if (!expression || expression.type !== 'StringLiteral') {
+            throw new Error('WebhookPlaceholder render must be a static string.')
+          }
+
+          if (expression.value) references.push(expression.value)
+        }
+      }
+    }
+
+    if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
+      node.children.forEach(visitJsx)
+    }
+  }
+
+  const visitMdx = node => {
+    if (node.type === 'jsx' && /<WebhookPlaceholder(?:\s|\/|>)/.test(node.value)) {
+      const expression = parseExpression(`<>${node.value}</>`, { plugins: ['jsx'] })
+      visitJsx(expression)
+    }
+
+    if (node.children) node.children.forEach(visitMdx)
+  }
+
+  visitMdx(tree)
+  return references
 }
