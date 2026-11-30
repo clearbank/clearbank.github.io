@@ -128,6 +128,7 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
 
         items.push({
           id: `${slug}--webhook-${nodeIndex}-${referenceIndex}`,
+          kind: 'webhook',
           region,
           title: pageTitle,
           breadcrumb,

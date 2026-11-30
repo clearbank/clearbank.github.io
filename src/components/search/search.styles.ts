@@ -80,8 +80,9 @@ export const ResultTitle = styled.div`
 
 export const ResultBreadcrumb = styled.div`
   font-size: 12px;
-  color: ${colors.brandGrayDark};
+  color: ${colors.brandGrayDarker};
   margin-bottom: 2px;
+  font-weight: 600;
 `
 
 export const ResultSnippet = styled.div`
@@ -134,9 +135,20 @@ export const MethodBadge = styled.span<{ $method: string }>`
   text-align: center;
 `
 
+export const WebhookTitle = styled(ResultTitle)`
+  color: ${colors.brandTextPrimary};
+  font-weight: 700;
+`
+
 export const ParentPage = styled.div`
   margin-top: 4px;
   color: ${colors.brandGrayDarker};
   font-size: 13px;
   line-height: 1.5;
+`
+
+export const WebhookParentPage = styled(ParentPage)`
+  color: ${colors.brandGreenDarker};
+  font-size: 14px;
+  font-weight: 400;
 `
