@@ -25,6 +25,21 @@ const ALL_PAGES_SCHEMA = `
         }
       }
     }
+    allWebhooks: allMdx(
+      filter: { frontmatter: { webhook: { eq: true } } }
+    ) {
+      edges {
+        node {
+          fileAbsolutePath
+          fields {
+            slug
+          }
+          frontmatter {
+            title
+          }
+        }
+      }
+    }
   }
 `
 
@@ -110,7 +125,13 @@ module.exports = async ({ graphql, actions, reporter }) => {
       absolutePath: node.fileAbsolutePath,
     }))
 
-    const searchIndex = buildSearchIndex(searchNodes)
+    const webhooks = result.data.allWebhooks.edges.map(({ node }) => ({
+      slug: node.fields.slug,
+      title: node.frontmatter.title,
+      absolutePath: node.fileAbsolutePath
+    }))
+
+    const searchIndex = buildSearchIndex(searchNodes, { webhooks })
 
     await Helpers.writefile(
       './static/search-index.json',
