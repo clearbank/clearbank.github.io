@@ -1,12 +1,11 @@
 import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { navigate } from 'gatsby'
 
 import Search from './search'
 
 // The component fetches '/search-index.json' on first open, so every test
-// that opens it needs a mocked global fetch. Defined once here and
-// re-configured per test via mockResolvedValueOnce / mockRejectedValueOnce.
+// that opens it needs a mocked global fetch.
 const fixtureIndex = [
   {
     id: 'uk-chaps-0',
@@ -180,43 +179,70 @@ describe('Search', () => {
     expect(screen.getByRole('combobox')).toHaveValue('')
   })
 
+  it('shows the host page for each webhook result', async () => {
+    const results = [
+      { title: 'Flexible cash ISAs', path: '/uk/docs/flexible-cash-isa' },
+      { title: 'Hub accounts', path: '/uk/docs/hub-accounts' }
+    ].map((page, index) => ({
+      ...page,
+      id: `webhook-${index}`,
+      region: 'uk',
+      breadcrumb: ['UK', 'Embedded Banking'],
+      heading: 'Account Closure Completed webhook',
+      anchor: 'account-closure-completed-webhook',
+      text: 'AccountClosureCompleted',
+      kind: 'webhook'
+    }))
+
+    ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      json: () => Promise.resolve(results)
+    })
+
+    render(<Search isOpen onClose={jest.fn()} region='uk' />)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'closure' } })
+
+    const options = await screen.findAllByRole('option')
+    expect(options).toHaveLength(2)
+    expect(within(options[0]).getByText('On: Flexible cash ISAs')).toBeInTheDocument()
+    expect(within(options[1]).getByText('On: Hub accounts')).toBeInTheDocument()
+  })
+
   it('shows an operation method and parent page and navigates to its anchor', async () => {
-  const operation = {
-    id: 'uk-create-account',
-    region: 'uk',
-    title: 'Manage multi-currency accounts',
-    breadcrumb: ['UK', 'Multi Currency'],
-    path: '/uk/docs/multi-currency/manage-multi-currency-accounts',
-    heading: 'Create a new account (real)',
-    anchor: 'create-a-new-account-real',
-    method: 'POST',
-    text: 'POST Create a new account (real)'
-  }
+    const operation = {
+      id: 'uk-create-account',
+      region: 'uk',
+      title: 'Manage multi-currency accounts',
+      breadcrumb: ['UK', 'Multi Currency'],
+      path: '/uk/docs/multi-currency/manage-multi-currency-accounts',
+      heading: 'Create a new account (real)',
+      anchor: 'create-a-new-account-real',
+      method: 'POST',
+      text: 'POST Create a new account (real)'
+    }
 
-  ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-    json: () => Promise.resolve([operation])
+    ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      json: () => Promise.resolve([operation])
+    })
+
+    const onClose = jest.fn()
+
+    render(<Search isOpen onClose={onClose} region='uk' />)
+
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'create a new account' }
+    })
+
+    const result = await screen.findByRole('option')
+
+    expect(result).toHaveTextContent('POST')
+    expect(result).toHaveTextContent('Create a new account (real)')
+    expect(result).toHaveTextContent('Manage multi-currency accounts')
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' })
+
+    expect(navigate).toHaveBeenCalledWith(
+      '/uk/docs/multi-currency/manage-multi-currency-accounts#create-a-new-account-real'
+    )
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
-
-  const onClose = jest.fn()
-
-  render(<Search isOpen onClose={onClose} region='uk' />)
-
-  fireEvent.change(screen.getByRole('combobox'), {
-    target: { value: 'create a new account' }
-  })
-
-  const result = await screen.findByRole('option')
-
-  expect(result).toHaveTextContent('POST')
-  expect(result).toHaveTextContent('Create a new account (real)')
-  expect(result).toHaveTextContent('Manage multi-currency accounts')
-
-  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' })
-
-  expect(navigate).toHaveBeenCalledWith(
-    '/uk/docs/multi-currency/manage-multi-currency-accounts#create-a-new-account-real'
-  )
-  expect(onClose).toHaveBeenCalledTimes(1)
-})
-
 })

@@ -160,14 +160,18 @@ const Search: React.FunctionComponent<SearchProps> = ({ isOpen, onClose, region 
         {result.heading || result.title}
       </Styles.ResultTitle>
     </Styles.OperationTitleRow>
-
     <Styles.ParentPage>{result.title}</Styles.ParentPage>
   </>
 ) : (
   <>
-    <Styles.ResultTitle>
-      {result.heading || result.title}
-    </Styles.ResultTitle>
+    {result.kind === 'webhook' ? (
+      <>
+        <Styles.WebhookTitle>{result.heading || result.title}</Styles.WebhookTitle>
+        <Styles.WebhookParentPage>On: {result.title}</Styles.WebhookParentPage>
+      </>
+    ) : (
+      <Styles.ResultTitle>{result.heading || result.title}</Styles.ResultTitle>
+    )}
     <Styles.ResultSnippet>{result.snippet}</Styles.ResultSnippet>
   </>
 )}
