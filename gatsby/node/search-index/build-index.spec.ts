@@ -175,6 +175,7 @@ describe('buildSearchIndex', () => {
     ])
     expect(items.every(item => item.anchor === 'account-created-webhook')).toBe(true)
     expect(items.every(item => item.text.includes('AccountId'))).toBe(true)
+    expect(items.every(item => item.kind === 'webhook')).toBe(true)
     expect(new Set(items.map(item => item.id)).size).toBe(2)
   })
 

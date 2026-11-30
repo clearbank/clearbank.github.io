@@ -16,6 +16,7 @@ export interface SearchIndexItem {
   anchor: string | null
   text: string
   method?: string
+  kind?: 'webhook'
 }
 
 // A search result is an index item plus a rendering-ready snippet showing
