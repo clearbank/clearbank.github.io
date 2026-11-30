@@ -4,7 +4,8 @@
 // file testable without spinning up Gatsby at all.
 
 const startCase = require('lodash.startcase')
-const { extractSections } = require('./extract-sections')
+const kebabCase = require('lodash.kebabcase')
+const { extractSections, extractWebhookReferences } = require('./extract-sections')
 
 /**
  * Derives the top-level region ('uk' or 'eu') from a page slug, e.g.
@@ -71,9 +72,17 @@ function groupNodesBySlug (nodes) {
  * unit-testable without touching the real filesystem or re-testing
  * extract-sections.js's own behaviour here.
  */
-function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extractSectionsFn = extractSections } = {}) {
+function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extractSectionsFn = extractSections, webhooks = [] } = {}) {
   const groups = groupNodesBySlug(nodes)
   const items = []
+  const webhooksBySlug = new Map()
+
+  webhooks.forEach(webhook => {
+    if (webhooksBySlug.has(webhook.slug)) {
+      throw new Error(`Duplicate webhook slug: ${webhook.slug}`)
+    }
+    webhooksBySlug.set(webhook.slug, webhook)
+  })
 
   groups.forEach(group => {
     const slug = group[0].slug
@@ -85,7 +94,7 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
     // (lowest order) one is treated as the canonical page title.
     const pageTitle = group[0].title
 
-    group.forEach(node => {
+    group.forEach((node, nodeIndex) => {
       const rawSource = readFile(node.absolutePath, 'utf8')
       const sections = extractSectionsFn(rawSource)
 
@@ -100,6 +109,32 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
           anchor: section.anchor,
           text: section.text,
           ...(section.method ? { method: section.method } : {})
+        })
+      })
+
+            extractWebhookReferences(rawSource).forEach((reference, referenceIndex) => {
+        const webhook = webhooksBySlug.get(`/${reference}`)
+
+        if (!webhook) {
+          throw new Error(`Webhook "${reference}" referenced by "${node.absolutePath}" was not found.`)
+        }
+
+        const webhookSource = readFile(webhook.absolutePath, 'utf8')
+        const webhookSections = extractSectionsFn(webhookSource)
+        const heading = webhook.title || null
+        const text = webhookSections
+          .map(section => [section.heading, section.text].filter(Boolean).join(' '))
+          .join(' ')
+
+        items.push({
+          id: `${slug}--webhook-${nodeIndex}-${referenceIndex}`,
+          region,
+          title: pageTitle,
+          breadcrumb,
+          path: slug,
+          heading,
+          anchor: heading ? kebabCase(heading.toLowerCase()) : null,
+          text
         })
       })
     })

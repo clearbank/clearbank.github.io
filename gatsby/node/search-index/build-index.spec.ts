@@ -149,4 +149,53 @@ describe('buildSearchIndex', () => {
 
     expect(new Set(ids).size).toBe(ids.length)
   })
+
+  test('indexes a shared webhook under each host page', () => {
+    const nodes = [
+      { slug: '/uk/docs/accounts/one', order: 1, title: 'Page one', absolutePath: 'one.mdx' },
+      { slug: '/uk/docs/accounts/two', order: 1, title: 'Page two', absolutePath: 'two.mdx' }
+    ]
+    const files = {
+      'one.mdx': "<WebhookPlaceholder render='account-created' />",
+      'two.mdx': '<WebhookPlaceholder render="account-created" />',
+      'webhook.mdx': '---\ntitle: Account Created webhook\n---\n\n#### Payload\n\nAccountId identifies the account.'
+    }
+    const webhooks = [
+      { slug: '/account-created', title: 'Account Created webhook', absolutePath: 'webhook.mdx' }
+    ]
+    const readFile = (file: string) => files[file]
+
+    const items = buildSearchIndex(nodes, { readFile, webhooks })
+      .filter(item => item.heading === 'Account Created webhook')
+
+    expect(items).toHaveLength(2)
+    expect(items.map(item => item.path)).toEqual([
+      '/uk/docs/accounts/one',
+      '/uk/docs/accounts/two'
+    ])
+    expect(items.every(item => item.anchor === 'account-created-webhook')).toBe(true)
+    expect(items.every(item => item.text.includes('AccountId'))).toBe(true)
+    expect(new Set(items.map(item => item.id)).size).toBe(2)
+  })
+
+    test('reports a missing webhook reference', () => {
+  const nodes = [
+    { slug: '/uk/docs/accounts', order: 1, title: 'Accounts', absolutePath: 'page.mdx' }
+  ]
+
+  expect(() => buildSearchIndex(nodes, {
+    readFile: () => '<WebhookPlaceholder render="missing" />',
+    webhooks: []
+  })).toThrow('Webhook "missing" referenced by "page.mdx" was not found.')
 })
+
+test('reports duplicate webhook slugs', () => {
+  const webhooks = [
+    { slug: '/account-created', title: 'First', absolutePath: 'first.mdx' },
+    { slug: '/account-created', title: 'Second', absolutePath: 'second.mdx' }
+  ]
+
+  expect(() => buildSearchIndex([], { webhooks }))
+    .toThrow('Duplicate webhook slug: /account-created')
+})
+  })

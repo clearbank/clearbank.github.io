@@ -6,8 +6,30 @@ const {
   stripTags,
   stripMarkdownSyntax,
   splitIntoSections,
-  extractSections
+  extractSections,
+  extractWebhookReferences
 } = require('./extract-sections')
+
+describe('extractWebhookReferences', () => {
+  test('finds rendered webhooks but ignores fenced examples and title-only placeholders', () => {
+    const source = [
+      "<WebhookPlaceholder render='account-created' />",
+      '',
+      '<WebhookPlaceholder title="Coming soon" />',
+      '',
+      '```jsx',
+      '<WebhookPlaceholder render="example-only" />',
+      '```'
+    ].join('\n')
+
+    expect(extractWebhookReferences(source)).toEqual(['account-created'])
+  })
+
+  test('rejects dynamic render values', () => {
+    expect(() => extractWebhookReferences('<WebhookPlaceholder render={name} />'))
+      .toThrow('WebhookPlaceholder render must be a static string.')
+  })
+})
 
 describe('stripFrontmatter', () => {
   test('removes a leading YAML frontmatter block', () => {
