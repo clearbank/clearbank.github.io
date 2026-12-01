@@ -265,7 +265,7 @@ const technicalReferenceTerms = [
     category: 'payment-references',
     regions: ['uk', 'eu'],
     definition:
-      'An EndToEndTransactionId is a payment reference field whose value depends on the payment scheme and transaction direction. Represents the same general concept as EndToEndId.',
+      'An EndToEndTransactionId is a payment reference field whose value depends on the payment scheme and transaction direction.',
     externalLinks: [],
     seoTitle:
       'What is an EndToEndTransactionId?',
@@ -295,7 +295,7 @@ const technicalReferenceTerms = [
     category: 'payment-references',
     regions: ['uk', 'eu'],
     definition:
-      'EndToEndIdentification is a field name used for a payment reference supplied by the initiating party. Represents the same general concept as EndToEndId.',
+      'EndToEndIdentification is a payment reference assigned by the initiating party to identify the transaction, passed unchanged through the payment chain.',
     externalLinks: [],
     seoTitle:
       'What is EndToEndIdentification?',
@@ -418,7 +418,7 @@ const technicalReferenceTerms = [
     category: 'scheme-identifiers',
     regions: ['uk', 'eu'],
     definition:
-      'An ActualEndToEndTransactionId is a scheme-generated payment reference. The value and format depend on the applicable payment scheme.',
+      'An ActualEndToEndTransactionId is the reference associated with a transaction, where available. Its value and format depend on the payment type, scheme and direction.',
     externalLinks: [],
     seoTitle:
       'What is an ActualEndToEndTransactionId?',
@@ -514,7 +514,7 @@ const technicalReferenceTerms = [
     category: 'scheme-identifiers',
     regions: ['uk', 'eu'],
     definition:
-      'A Unique End-to-End Transaction Reference (UETR) is an end-to-end payment reference used for applicable payment transactions, including payments carried over SWIFT.', 
+      'A Unique End-to-End Transaction Reference (UETR) is a unique reference used to track a payment across the applicable payment network. It is used for payments carried over SWIFT, including CHAPS and Cross-border GBP payments.', 
     externalLinks: [
       {
         title: 'SWIFT: What is a UETR?',
@@ -1055,6 +1055,21 @@ const technicalReferenceTerms = [
     seoDescription:
       'Learn what secondary reference data is and how it identifies an account in Confirmation of Payee checks.',
     relatedTerms: ['sort-code'],
+    relatedGuides: [],
+  },
+  {
+    id: 'instruction-id',
+    term: 'Instruction ID',
+    acronym: 'InstructionId',
+    aliases: ['InstructionId','InstrId','InstructionIdentification'],
+    category: 'payments',
+    regions: ['uk'],
+    definition:
+      'An InstructionId identifies a payment instruction between an instructing party and an instructed party. A client provides a unique value when sending an instruction to ClearBank. When ClearBank sends the payment to the scheme, ClearBank generates a new InstructionId, so the client-supplied value is not passed through the payment chain.',
+    externalLinks: [],
+    seoTitle: 'InstructionId',
+    seoDescription: 'A point-to-point identifier used to identify a payment instruction between two parties.',
+    relatedTerms: ['end-to-end-id'],
     relatedGuides: [],
   },
     
