@@ -72,8 +72,11 @@ function groupNodesBySlug (nodes) {
  * unit-testable without touching the real filesystem or re-testing
  * extract-sections.js's own behaviour here.
  */
-function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extractSectionsFn = extractSections, webhooks = [] } = {}) {
-  const groups = groupNodesBySlug(nodes)
+function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extractSectionsFn = extractSections, webhooks = [], endpointDocuments } = {}) {
+  const searchableNodes = nodes.filter(node =>
+    !/^\/(?:uk|eu)\/direct(?:\/|$)/.test(node.slug)
+  )
+  const groups = groupNodesBySlug(searchableNodes)
   const items = []
   const webhooksBySlug = new Map()
 
@@ -96,7 +99,7 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
 
     group.forEach((node, nodeIndex) => {
       const rawSource = readFile(node.absolutePath, 'utf8')
-      const sections = extractSectionsFn(rawSource)
+      const sections = extractSectionsFn(rawSource, { endpointDocuments })
 
       sections.forEach((section, index) => {
         items.push({
@@ -108,7 +111,14 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
           heading: section.heading,
           anchor: section.anchor,
           text: section.text,
-          ...(section.method ? { method: section.method } : {})
+          ...(section.method ? { method: section.method } : {}),
+          ...(section.apiVersion ? {
+            apiVersion: section.apiVersion,
+            deprecated: section.deprecated,
+            fields: section.fields,
+            isDefaultVersion: section.isDefaultVersion,
+            endpointPath: section.endpointPath
+          } : {})
         })
       })
 
@@ -120,7 +130,7 @@ function buildSearchIndex (nodes, { readFile = require('fs').readFileSync, extra
         }
 
         const webhookSource = readFile(webhook.absolutePath, 'utf8')
-        const webhookSections = extractSectionsFn(webhookSource)
+        const webhookSections = extractSectionsFn(webhookSource, { endpointDocuments })
         const heading = webhook.title || null
         const text = webhookSections
           .map(section => [section.heading, section.text].filter(Boolean).join(' '))

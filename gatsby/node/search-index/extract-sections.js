@@ -7,6 +7,8 @@ const kebabCase = require('lodash.kebabcase')
 const mdx = require('@mdx-js/mdx')
 const { parseExpression } = require('@babel/parser')
 
+const { extractEndpointFields } = require('./endpoint-fields')
+
 /**
  * Removes a leading YAML frontmatter block (--- ... ---) from raw MDX source.
  * Frontmatter is metadata (title, order, etc.), not page content, so it must
@@ -136,7 +138,7 @@ function splitIntoSections (source) {
     .filter(section => section.text.length > 0)
 }
 
-function extractOperations (source) {
+function extractOperations (source, endpointDocuments) {
   const compiler = mdx.createMdxAstCompiler({
     remarkPlugins: []
   })
@@ -198,12 +200,80 @@ function extractOperations (source) {
           )
         }
 
-        operations.push({
+                const baseOperation = {
           heading: title,
           anchor: kebabCase(title.toLowerCase()),
           method,
           text: `${method} ${title}`
-        })
+        }
+
+        if (!endpointDocuments) {
+          operations.push(baseOperation)
+        } else {
+          const attribute = opening.attributes.find(attribute =>
+            attribute.type === 'JSXAttribute' &&
+            attribute.name.name === 'endpoints'
+          )
+          const value = attribute && attribute.value
+          const expression = value && value.type === 'JSXExpressionContainer'
+            ? value.expression
+            : null
+
+          if (!expression || expression.type !== 'ArrayExpression' || !expression.elements.length) {
+            throw new Error(`Cannot index "${title}": endpoints must be a non-empty static array.`)
+          }
+
+          expression.elements.forEach((endpoint, endpointIndex) => {
+            if (
+              !endpoint ||
+              endpoint.type !== 'ObjectExpression' ||
+              endpoint.properties.some(property =>
+                property.type !== 'ObjectProperty' || property.computed
+              )
+            ) {
+              throw new Error(`Cannot index "${title}": endpoint entries must be static objects without spreads.`)
+            }
+
+            const readProperty = (name, type, optional = false) => {
+              const properties = endpoint.properties.filter(property =>
+                (property.key.name || property.key.value) === name
+              )
+
+              if (optional && properties.length === 0) return undefined
+
+              if (
+                properties.length !== 1 ||
+                properties[0].value.type !== type
+              ) {
+                throw new Error(`Cannot index "${title}": "${name}" must be a static ${type}.`)
+              }
+
+              return properties[0].value.value
+            }
+
+            const path = readProperty('path', 'StringLiteral')
+            const version = readProperty('version', 'StringLiteral')
+            const explicitlyDeprecated = readProperty('deprecated', 'BooleanLiteral', true)
+            const document = endpointDocuments[version]
+
+            if (!document) {
+              throw new Error(`Cannot index "${title}": API document "${version}" was not found.`)
+            }
+
+            const fields = extractEndpointFields(document, path, method)
+            const operation = document.paths[path][method.toLowerCase()]
+
+            operations.push({
+              ...baseOperation,
+              apiVersion: version,
+              fields,
+              isDefaultVersion: endpointIndex === 0,
+              deprecated: explicitlyDeprecated === true || operation.deprecated === true,
+              text: [baseOperation.text, ...fields].join(' '),
+              endpointPath: path
+            })
+          })
+        }
 
         return
       }
@@ -244,10 +314,10 @@ function extractOperations (source) {
  * an internal implementation detail, exported only so each step can be
  * unit-tested in isolation.
  */
-function extractSections (rawMdxSource) {
+function extractSections (rawMdxSource, { endpointDocuments } = {}) {
   const withoutFrontmatter = stripFrontmatter(rawMdxSource)
   const withoutImports = stripImports(withoutFrontmatter)
-  const operations = extractOperations(withoutImports)
+  const operations = extractOperations(withoutImports, endpointDocuments)
   const { withPlaceholders, fences } = extractCodeFences(withoutImports)
   const withoutTags = stripTags(withPlaceholders)
 
