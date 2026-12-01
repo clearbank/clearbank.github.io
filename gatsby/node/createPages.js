@@ -4,6 +4,7 @@ const redirects = require('./static-data/redirects.json')
 const euHomeContent = require('./static-data/eu-home-content.json')
 const ukHomeContent = require('./static-data/uk-home-content.json')
 const { buildSearchIndex } = require('./search-index/build-index')
+const endpointDocuments = require('../../data/endpoints.json')
 
 const ALL_PAGES_SCHEMA = `
   query {
@@ -131,7 +132,7 @@ module.exports = async ({ graphql, actions, reporter }) => {
       absolutePath: node.fileAbsolutePath
     }))
 
-    const searchIndex = buildSearchIndex(searchNodes, { webhooks })
+    const searchIndex = buildSearchIndex(searchNodes, { webhooks, endpointDocuments })
 
     await Helpers.writefile(
       './static/search-index.json',

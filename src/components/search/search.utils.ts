@@ -17,12 +17,18 @@ export interface SearchIndexItem {
   text: string
   method?: string
   kind?: 'webhook'
+  apiVersion?: string
+  deprecated?: boolean
+  fields?: string[]
+  isDefaultVersion?: boolean
+  endpointPath?: string
 }
 
 // A search result is an index item plus a rendering-ready snippet showing
 // the matched text in context.
 export interface SearchResult extends SearchIndexItem {
   snippet: string
+  matchedFields: string[]
 }
 
 const MAX_RESULTS = 5
@@ -108,12 +114,18 @@ export function filterAndRankResults (
   const ranked = regionScoped
     .map(item => ({ item, rank: getMatchRank(item, normalisedQuery) }))
     .filter((entry): entry is { item: SearchIndexItem; rank: number } => entry.rank !== null)
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) =>
+      a.rank - b.rank ||
+      Number(a.item.deprecated === true) - Number(b.item.deprecated === true)
+    )
 
   return ranked
     .slice(0, MAX_RESULTS)
     .map(({ item }) => ({
       ...item,
       snippet: buildSnippet(item.text, normalisedQuery),
+      matchedFields: (item.fields || []).filter(field =>
+        field.toLowerCase().includes(normalisedQuery)
+      ),
     }))
 }
