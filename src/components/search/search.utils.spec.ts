@@ -177,3 +177,27 @@ describe('filterAndRankResults', () => {
     expect(results[0].snippet).toContain('schemeName')
   })
 })
+
+test('uses deprecation as a tiebreaker without overriding relevance', () => {
+  const base: SearchIndexItem = {
+    id: 'deprecated',
+    region: 'uk',
+    title: 'Accounts',
+    breadcrumb: ['UK'],
+    path: '/uk/docs/accounts',
+    heading: 'Update account',
+    anchor: 'update-account',
+    text: 'creditReferenceInformation',
+    deprecated: true
+  }
+
+  const items: SearchIndexItem[] = [
+    base,
+    { ...base, id: 'unmarked', deprecated: undefined },
+    { ...base, id: 'title-match', title: 'creditReferenceInformation guide' }
+  ]
+
+  expect(
+    filterAndRankResults(items, 'creditreferenceinformation', 'uk').map(item => item.id)
+  ).toEqual(['title-match', 'unmarked', 'deprecated'])
+})

@@ -201,10 +201,27 @@ describe('Search', () => {
     render(<Search isOpen onClose={jest.fn()} region='uk' />)
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'closure' } })
 
-    const options = await screen.findAllByRole('option')
+        const options = await screen.findAllByRole('option')
     expect(options).toHaveLength(2)
-    expect(within(options[0]).getByText('On: Flexible cash ISAs')).toBeInTheDocument()
-    expect(within(options[1]).getByText('On: Hub accounts')).toBeInTheDocument()
+
+    expect(within(options[0]).getByText(
+      'Embedded Banking › Flexible cash ISAs'
+    )).toBeInTheDocument()
+
+    expect(within(options[1]).getByText(
+      'Embedded Banking › Hub accounts'
+    )).toBeInTheDocument()
+
+    fireEvent.click(options[0])
+    expect(navigate).toHaveBeenLastCalledWith(
+      '/uk/docs/flexible-cash-isa#account-closure-completed-webhook'
+    )
+
+    fireEvent.click(options[1])
+    expect(navigate).toHaveBeenLastCalledWith(
+      '/uk/docs/hub-accounts#account-closure-completed-webhook'
+    )
+
   })
 
   it('shows an operation method and parent page and navigates to its anchor', async () => {
@@ -245,4 +262,60 @@ describe('Search', () => {
     )
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+})
+
+test.each([
+  { isDefaultVersion: true, deprecated: false },
+  { isDefaultVersion: false, deprecated: true }
+])('shows compact endpoint metadata: %o', async ({ isDefaultVersion, deprecated }) => {
+  const operation = {
+    id: 'account-version',
+    region: 'uk',
+    title: 'Manage accounts',
+    breadcrumb: ['UK', 'Embedded Banking', 'Accounts'],
+    path: '/uk/docs/accounts',
+    heading: 'Update account',
+    anchor: 'update-account',
+    method: 'PUT',
+    apiVersion: '1.0.Accounts',
+    deprecated,
+    isDefaultVersion,
+    fields: ['accountId', 'creditReferenceInformation', 'unrelatedField'],
+    text: 'PUT Update account accountId creditReferenceInformation unrelatedField',
+    endpointPath: '/accounts/{accountId}',
+  }
+
+  ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+    json: () => Promise.resolve([operation])
+  })
+
+  render(<Search isOpen onClose={jest.fn()} region='uk' />)
+  fireEvent.change(screen.getByRole('combobox'), {
+    target: { value: 'creditreferenceinformation' }
+  })
+
+  const result = await screen.findByRole('option')
+  expect(within(result).getByText(
+    'Embedded Banking › Accounts › Manage accounts'
+  )).toBeInTheDocument()
+  expect(result).toHaveTextContent('API v1')
+  expect(result).toHaveTextContent('Matched field: creditReferenceInformation')
+  expect(result).not.toHaveTextContent('unrelatedField')
+  expect(result).not.toHaveTextContent('1.0.Accounts')
+  expect(within(result).getByText('/accounts/{accountId}')).toBeInTheDocument()
+
+  if (deprecated) {
+    expect(within(result).getByText('Deprecated')).toBeInTheDocument()
+  } else {
+    expect(within(result).queryByText('Deprecated')).not.toBeInTheDocument()
+  }
+
+  if (isDefaultVersion) {
+    expect(within(result).queryByText('Switch to API v1 on the page')).not.toBeInTheDocument()
+  } else {
+    expect(within(result).getByText('Switch to API v1 on the page')).toBeInTheDocument()
+  }
+
+  fireEvent.click(result)
+  expect(navigate).toHaveBeenCalledWith('/uk/docs/accounts#update-account')
 })
