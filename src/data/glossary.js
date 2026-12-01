@@ -2187,7 +2187,7 @@ const glossaryTerms = [
     regions: ['uk'],
     category: 'payments',
     definition:
-      'A reversal is a payment sent to reverse a previous payment, returning the funds to the original sender.',
+      'A reversal is a payment that was sent to ClearBank and then reversed by the scheme to protect the system and participants. It most often occurs when ClearBank does not accept a payment credit with an affirmative response within the mandated amount of time.',
     seoTitle: 'What is a reversal?',
     seoDescription:
       'Learn what a Faster Payments reversal is and how it returns funds to the original sender.',
@@ -2215,7 +2215,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'api',
     definition:
-      'A financial institution API is an API that allows ClearBank clients to integrate with ClearBank services and perform actions such as managing accounts and payments.',
+      'The financial institution API allows ClearBank clients to integrate with ClearBank services and perform actions such as managing accounts and payments.',
     seoTitle: 'What is the Financial Institution API (FI API)?',
     seoDescription:
       'Learn what the Financial Institution API is and how clients use it to manage accounts and payments.',
@@ -2229,7 +2229,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'open-banking',
     definition:
-      'An Account Information Service Provider (AISP) is a regulated payment service provider that can access account information held by another payment service provider, with customer consent.',
+      'An Account Information Service Provider (AISP) is a regulated payment service provider that can access account information held by another payment service provider through Open Banking APIs and with customer consent.',
     seoTitle: 'What is an Account Information Service Provider (AISP)?',
     seoDescription:
       'Learn what an AISP is and how it accesses account information with customer consent.',
@@ -2285,7 +2285,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'open-banking',
     definition:
-      'Consent is the permission given by a customer to grant authorised third parties access to specific account information or initiate a payment on their behalf.',
+      'Consent is the permission given by a customer to grant authorised third parties access to specific account information or initiate a payment on their behalf through the Open Banking APIs.',
     seoTitle: 'What is consent in Open Banking?',
     seoDescription:
       'Learn what customer consent means when third parties access account information or initiate payments.',
@@ -2327,7 +2327,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'payments',
     definition:
-      'A debit is an entry that decreases the balance of an account, for example when money is paid out of an account.',
+      'A debit is an entry that decreases the balance of an account, for example when money is paid out of an account. It is also referred to as an outbound payment.',
     seoTitle: 'What is a debit?',
     seoDescription:
       'Learn what a debit entry is and how it decreases an account balance.',
@@ -2341,7 +2341,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'payments',
     definition:
-      'A credit is an entry that increases the balance of an account, for example when money is received into an account.',
+      'A credit is an entry that increases the balance of an account, for example when money is received into an account. It is also referred to as an inbound payment.',
     seoTitle: 'What is a credit?',
     seoDescription:
       'Learn what a credit entry is and how it increases an account balance.',
