@@ -2,7 +2,7 @@
 
 ## Create a GitHub personal access token (PAT) — currently unused
 
-> **Note:** This step is not required to run the site today. The only place a GitHub token was consumed (`gatsby-source-graphql` in `gatsby-config.js`) is currently commented out in the codebase. This section is left here in case that integration is re-enabled in the future — if you don't see any GitHub GraphQL data source active in `gatsby-config.js`, you can skip this step.
+> **Note:** This step is not required to run the site today. The only place a GitHub token was consumed (`gatsby-source-graphql` in `gatsby-config.js`) is currently commented out in the codebase, and the package has been uninstalled. This section is left here in case that integration is re-enabled in the future (run `npm install gatsby-source-graphql@^4 --save-dev --legacy-peer-deps` first) — if you don't see any GitHub GraphQL data source active in `gatsby-config.js`, you can skip this step.
 
 Under developer settings create a new PAT with read-only access to public repositories. Ensure you copy this once created as you can't view it again.
 
