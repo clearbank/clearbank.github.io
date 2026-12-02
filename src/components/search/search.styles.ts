@@ -80,8 +80,9 @@ export const ResultTitle = styled.div`
 
 export const ResultBreadcrumb = styled.div`
   font-size: 12px;
-  color: ${colors.brandGrayDark};
+  color: ${colors.brandGrayDarker};
   margin-bottom: 2px;
+  font-weight: 600;
 `
 
 export const ResultSnippet = styled.div`
@@ -134,9 +135,66 @@ export const MethodBadge = styled.span<{ $method: string }>`
   text-align: center;
 `
 
+export const WebhookTitle = styled(ResultTitle)`
+  color: ${colors.brandTextPrimary};
+  font-weight: 700;
+`
+
 export const ParentPage = styled.div`
   margin-top: 4px;
   color: ${colors.brandGrayDarker};
   font-size: 13px;
   line-height: 1.5;
+`
+
+export const WebhookParentPage = styled(ParentPage)`
+  color: ${colors.brandGreenDarker};
+  font-size: 14px;
+  font-weight: 400;
+`
+
+export const EndpointMetadata = styled(ParentPage)`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+`
+
+export const DeprecatedBadge = styled.span`
+  padding: 1px 5px;
+  border: 1px solid ${colors.brandWarningDark};
+  border-radius: 3px;
+  color: ${colors.brandGrayDarkest};
+  background: ${colors.brandGrayLight};
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+`
+
+export const FieldMatch = styled(ResultSnippet)`
+  overflow-wrap: anywhere;
+
+  code {
+    color: ${colors.brandGreenDarker};
+  }
+`
+
+export const EndpointPath = styled.div`
+  margin-top: 4px;
+  color: ${colors.brandGreenDarker};
+  font-family: ${({ theme }) => theme?.fonts?.monospace || 'monospace'};
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+`
+
+export const VersionBadge = styled.span`
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid ${colors.brandGreenDarker};
+  border-radius: 4px;
+  color: ${colors.brandGreenDarker};
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
 `

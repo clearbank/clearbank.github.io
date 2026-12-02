@@ -149,4 +149,140 @@ describe('buildSearchIndex', () => {
 
     expect(new Set(ids).size).toBe(ids.length)
   })
+
+  test('indexes a shared webhook under each host page', () => {
+    const nodes = [
+      { slug: '/uk/docs/accounts/one', order: 1, title: 'Page one', absolutePath: 'one.mdx' },
+      { slug: '/uk/docs/accounts/two', order: 1, title: 'Page two', absolutePath: 'two.mdx' }
+    ]
+    const files = {
+      'one.mdx': "<WebhookPlaceholder render='account-created' />",
+      'two.mdx': '<WebhookPlaceholder render="account-created" />',
+      'webhook.mdx': '---\ntitle: Account Created webhook\n---\n\n#### Payload\n\nAccountId identifies the account.'
+    }
+    const webhooks = [
+      { slug: '/account-created', title: 'Account Created webhook', absolutePath: 'webhook.mdx' }
+    ]
+    const readFile = (file: string) => files[file]
+
+    const items = buildSearchIndex(nodes, { readFile, webhooks })
+      .filter(item => item.heading === 'Account Created webhook')
+
+    expect(items).toHaveLength(2)
+    expect(items.map(item => item.path)).toEqual([
+      '/uk/docs/accounts/one',
+      '/uk/docs/accounts/two'
+    ])
+    expect(items.every(item => item.anchor === 'account-created-webhook')).toBe(true)
+    expect(items.every(item => item.text.includes('AccountId'))).toBe(true)
+    expect(items.every(item => item.kind === 'webhook')).toBe(true)
+    expect(new Set(items.map(item => item.id)).size).toBe(2)
+  })
+
+    test('reports a missing webhook reference', () => {
+  const nodes = [
+    { slug: '/uk/docs/accounts', order: 1, title: 'Accounts', absolutePath: 'page.mdx' }
+  ]
+
+  expect(() => buildSearchIndex(nodes, {
+    readFile: () => '<WebhookPlaceholder render="missing" />',
+    webhooks: []
+  })).toThrow('Webhook "missing" referenced by "page.mdx" was not found.')
+})
+
+test('reports duplicate webhook slugs', () => {
+  const webhooks = [
+    { slug: '/account-created', title: 'First', absolutePath: 'first.mdx' },
+    { slug: '/account-created', title: 'Second', absolutePath: 'second.mdx' }
+  ]
+
+  expect(() => buildSearchIndex([], { webhooks }))
+    .toThrow('Duplicate webhook slug: /account-created')
+})
+
+test('preserves endpoint field and version metadata on each host page', () => {
+  const nodes = [
+    { slug: '/uk/docs/accounts', order: 1, title: 'UK accounts', absolutePath: 'uk.mdx' },
+    { slug: '/eu/docs/accounts', order: 1, title: 'EU accounts', absolutePath: 'eu.mdx' }
+  ]
+  const source = '<EndpointBlock title="Create account" type="post" endpoints={[{ path: "/accounts", version: "1.0.Accounts" }]} />'
+  const endpointDocuments = {
+    '1.0.Accounts': {
+      paths: {
+        '/accounts': {
+          post: {
+            deprecated: true,
+            requestBody: {
+              content: {
+                'application/json': {
+                  schema: {
+                    properties: {
+                      accountName: { type: 'string' }
+                    }
+                  }
+                }
+              }
+            },
+            responses: {}
+          }
+        }
+      }
+    }
+  }
+
+  const items = buildSearchIndex(nodes, {
+    readFile: () => source,
+    endpointDocuments
+  }).filter(item => item.method)
+
+  expect(items).toHaveLength(2)
+  expect(items.map(item => item.path)).toEqual(nodes.map(node => node.slug))
+  expect(items.map(item => item.region)).toEqual(['uk', 'eu'])
+  items.forEach(item => {
+    expect(item).toMatchObject({
+      apiVersion: '1.0.Accounts',
+      deprecated: true,
+      fields: ['accountName'],
+      isDefaultVersion: true,
+      anchor: 'create-account'
+    })
+  })
+  expect(new Set(items.map(item => item.id)).size).toBe(2)
+})
+
+  test.each(['uk', 'eu'])(
+    'excludes private Direct pages for %s without excluding public direct-debit docs',
+    region => {
+      const publicPath = `/${region}/docs/payments/direct-debit`
+      const nodes = [
+        {
+          slug: `/${region}/direct`,
+          order: 1,
+          title: 'Private landing',
+          absolutePath: 'private-root.mdx'
+        },
+        {
+          slug: `/${region}/direct/private-endpoint`,
+          order: 1,
+          title: 'Private endpoint',
+          absolutePath: 'private-endpoint.mdx'
+        },
+        {
+          slug: publicPath,
+          order: 1,
+          title: 'Direct debit',
+          absolutePath: 'public.mdx'
+        }
+      ]
+      const readFile = jest.fn(() => 'Public direct-debit documentation.')
+
+      const items = buildSearchIndex(nodes, { readFile })
+
+      expect(items).toHaveLength(1)
+      expect(items[0].path).toBe(publicPath)
+      expect(readFile).toHaveBeenCalledTimes(1)
+      expect(readFile).toHaveBeenCalledWith('public.mdx', 'utf8')
+    }
+  )
+
 })

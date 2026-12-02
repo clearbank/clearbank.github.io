@@ -4,6 +4,7 @@ const redirects = require('./static-data/redirects.json')
 const euHomeContent = require('./static-data/eu-home-content.json')
 const ukHomeContent = require('./static-data/uk-home-content.json')
 const { buildSearchIndex } = require('./search-index/build-index')
+const endpointDocuments = require('../../data/endpoints.json')
 
 const ALL_PAGES_SCHEMA = `
   query {
@@ -20,6 +21,21 @@ const ALL_PAGES_SCHEMA = `
             id
             order
             slug
+            title
+          }
+        }
+      }
+    }
+    allWebhooks: allMdx(
+      filter: { frontmatter: { webhook: { eq: true } } }
+    ) {
+      edges {
+        node {
+          fileAbsolutePath
+          fields {
+            slug
+          }
+          frontmatter {
             title
           }
         }
@@ -110,7 +126,13 @@ module.exports = async ({ graphql, actions, reporter }) => {
       absolutePath: node.fileAbsolutePath,
     }))
 
-    const searchIndex = buildSearchIndex(searchNodes)
+    const webhooks = result.data.allWebhooks.edges.map(({ node }) => ({
+      slug: node.fields.slug,
+      title: node.frontmatter.title,
+      absolutePath: node.fileAbsolutePath
+    }))
+
+    const searchIndex = buildSearchIndex(searchNodes, { webhooks, endpointDocuments })
 
     await Helpers.writefile(
       './static/search-index.json',

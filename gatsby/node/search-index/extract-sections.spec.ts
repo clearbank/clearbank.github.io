@@ -6,8 +6,32 @@ const {
   stripTags,
   stripMarkdownSyntax,
   splitIntoSections,
-  extractSections
+  extractSections,
+  extractWebhookReferences
 } = require('./extract-sections')
+
+const { extractEndpointFields } = require('./endpoint-fields')
+
+describe('extractWebhookReferences', () => {
+  test('finds rendered webhooks but ignores fenced examples and title-only placeholders', () => {
+    const source = [
+      "<WebhookPlaceholder render='account-created' />",
+      '',
+      '<WebhookPlaceholder title="Coming soon" />',
+      '',
+      '```jsx',
+      '<WebhookPlaceholder render="example-only" />',
+      '```'
+    ].join('\n')
+
+    expect(extractWebhookReferences(source)).toEqual(['account-created'])
+  })
+
+  test('rejects dynamic render values', () => {
+    expect(() => extractWebhookReferences('<WebhookPlaceholder render={name} />'))
+      .toThrow('WebhookPlaceholder render must be a static string.')
+  })
+})
 
 describe('stripFrontmatter', () => {
   test('removes a leading YAML frontmatter block', () => {
@@ -345,5 +369,78 @@ describe('API operation extraction', () => {
         anchor: 'accounts'
       })
     ]))
+  })
+})
+test('indexes fields separately for each selectable endpoint version', () => {
+  const makeDocument = (field: string, deprecated: boolean) => ({
+    paths: {
+      '/accounts': {
+        post: {
+          deprecated,
+          requestBody: {
+            content: {
+              'application/json': {
+                schema: {
+                  properties: {
+                    [field]: { type: 'string' }
+                  }
+                }
+              }
+            }
+          },
+          responses: {}
+        }
+      }
+    }
+  })
+
+  const source = [
+    '<EndpointBlock',
+    '  title="Create account"',
+    '  type="post"',
+    '  endpoints={[',
+    '    { path: "/accounts", version: "2.0.Accounts" },',
+    '    { path: "/accounts", version: "1.0.Accounts" }',
+    '  ]}',
+    '/>'
+  ].join('\n')
+
+  const sections = extractSections(source, {
+    endpointDocuments: {
+      '2.0.Accounts': makeDocument('currentField', false),
+      '1.0.Accounts': makeDocument('creditReferenceInformation', true)
+    }
+  }).filter(section => section.method)
+
+  expect(sections).toHaveLength(2)
+  expect(sections[0]).toMatchObject({
+    heading: 'Create account',
+    anchor: 'create-account',
+    method: 'POST',
+    apiVersion: '2.0.Accounts',
+    deprecated: false
+  })
+  expect(sections[1]).toMatchObject({
+    apiVersion: '1.0.Accounts',
+    deprecated: true
+  })
+  expect(sections[0].text).toContain('currentField')
+  expect(sections[0].text).not.toContain('creditReferenceInformation')
+  expect(sections[1].text).toContain('creditReferenceInformation')
+
+  expect(sections[0]).toMatchObject({
+    heading: 'Create account',
+    anchor: 'create-account',
+    method: 'POST',
+    apiVersion: '2.0.Accounts',
+    deprecated: false,
+    fields: ['currentField'],
+    isDefaultVersion: true
+  })
+  expect(sections[1]).toMatchObject({
+    apiVersion: '1.0.Accounts',
+    deprecated: true,
+    fields: ['creditReferenceInformation'],
+    isDefaultVersion: false
   })
 })

@@ -5,21 +5,34 @@ import * as Styles from './search.styles'
 import { SearchProps } from './search.types'
 import { filterAndRankResults, SearchResult, SearchIndexItem } from './search.utils'
 
-const formatBreadcrumb = (breadcrumb?: string | string[]) => {
-  const rawBreadcrumb = Array.isArray(breadcrumb)
-    ? breadcrumb.join(' ')
-    : breadcrumb || ''
-
-  const cleanedBreadcrumb = rawBreadcrumb
-    .replace(/^(UK|EU)\s+/i, '')
+const formatBreadcrumb = (
+  breadcrumb?: string | string[],
+  pageTitle?: string
+) => {
+  const cleanLabel = (label: string) => label
+    .replace(/^(UK|EU)(?:\s+|$)/i, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/\bApi\b/g, 'API')
     .replace(/\bGbp\b/g, 'GBP')
     .replace(/\bEur\b/g, 'EUR')
     .trim()
 
-  return cleanedBreadcrumb.toLowerCase() === 'api' ? '' : cleanedBreadcrumb
+  const segments = (Array.isArray(breadcrumb)
+    ? breadcrumb
+    : [breadcrumb || ''])
+    .map(cleanLabel)
+    .filter(label => label.length > 0 && label.toLowerCase() !== 'api')
+
+  const page = pageTitle ? cleanLabel(pageTitle) : ''
+    const lastSegment = segments[segments.length - 1]
+
+  if (page && lastSegment?.toLowerCase() !== page.toLowerCase()) {
+    segments.push(page)
+  }
+
+  return segments.join(' › ')
 }
+
 
 const Search: React.FunctionComponent<SearchProps> = ({ isOpen, onClose, region }) => {
   const [query, setQuery] = useState('')
@@ -134,7 +147,10 @@ const Search: React.FunctionComponent<SearchProps> = ({ isOpen, onClose, region 
 
         <Styles.ResultsList id='search-results-list' role='listbox' data-cy='search-results'>
           {results.map((result, resultIndex) => {
-              const breadcrumb = formatBreadcrumb(result.breadcrumb)
+              const breadcrumb = formatBreadcrumb(
+                result.breadcrumb,
+                result.heading ? result.title : undefined
+              )
               
               return (
                 <Styles.ResultItem
@@ -159,15 +175,49 @@ const Search: React.FunctionComponent<SearchProps> = ({ isOpen, onClose, region 
       <Styles.ResultTitle>
         {result.heading || result.title}
       </Styles.ResultTitle>
+            {result.apiVersion && (
+        <Styles.VersionBadge title={result.apiVersion}>
+          API v{parseInt(result.apiVersion, 10)}
+        </Styles.VersionBadge>
+      )}
     </Styles.OperationTitleRow>
+     {result.endpointPath && (
+      <Styles.EndpointPath>{result.endpointPath}</Styles.EndpointPath>
+    )}
+    <Styles.EndpointMetadata>
+      <span>{result.title}</span>
+          {result.deprecated && (
+      <Styles.EndpointMetadata>
+        <Styles.DeprecatedBadge>Deprecated</Styles.DeprecatedBadge>
+      </Styles.EndpointMetadata>
+    )}
+    </Styles.EndpointMetadata>
 
-    <Styles.ParentPage>{result.title}</Styles.ParentPage>
+    {result.matchedFields.length > 0 && (
+      <Styles.FieldMatch>
+        Matched {result.matchedFields.length === 1 ? 'field' : 'fields'}:{' '}
+        <code>{result.matchedFields.slice(0, 3).join(', ')}</code>
+        {result.matchedFields.length > 3 && (
+          <span> (+{result.matchedFields.length - 3} more)</span>
+        )}
+      </Styles.FieldMatch>
+    )}
+
+    {result.apiVersion && result.isDefaultVersion === false && (
+      <Styles.ResultSnippet>
+        Switch to API v{parseInt(result.apiVersion, 10)} on the page
+      </Styles.ResultSnippet>
+    )}
   </>
 ) : (
   <>
-    <Styles.ResultTitle>
-      {result.heading || result.title}
-    </Styles.ResultTitle>
+    {result.kind === 'webhook' ? (
+      <>
+        <Styles.WebhookTitle>{result.heading || result.title}</Styles.WebhookTitle>
+      </>
+    ) : (
+      <Styles.ResultTitle>{result.heading || result.title}</Styles.ResultTitle>
+    )}
     <Styles.ResultSnippet>{result.snippet}</Styles.ResultSnippet>
   </>
 )}
