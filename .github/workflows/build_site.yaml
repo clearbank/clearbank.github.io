@@ -23,8 +23,10 @@ jobs:
         env: 
           NODE_OPTIONS: --max-old-space-size=7000
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          # CI only runs Jest, so skip the ~180 MB Cypress binary download.
+          CYPRESS_INSTALL_BINARY: 0
         run: |
-          npm ci --legacy-peer-deps
+          npm ci --legacy-peer-deps --no-audit --no-fund
           npm run fetch:openapi
           npm run build
         
