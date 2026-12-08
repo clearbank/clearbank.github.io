@@ -2132,21 +2132,6 @@ const glossaryTerms = [
 },
 
 {
-  id: 'scheme',
-  term: 'Scheme',
-  acronym: '',
-  aliases: ['Card Scheme', 'Card Network', 'Visa', 'Mastercard'],
-  regions: ['uk'],
-  category: 'cards',
-  definition:
-    `A scheme is a card network that establishes the rules governing how payment cards are issued, accepted and settled, while connecting issuers, acquirers and merchants to facilitate card payments globally.`,
-  seoTitle: 'What is a Card Scheme?',
-  seoDescription:
-    'Learn what a card scheme is and how card networks facilitate payment transactions.',
-  relatedTerms: ['issuer', 'processor', 'settlement'],
-},
-
-{
   id: 'cardholder',
   term: 'Cardholder',
   acronym: '',
@@ -2215,7 +2200,7 @@ const glossaryTerms = [
     regions: ['uk', 'eu'],
     category: 'api',
     definition:
-      'The financial institution API allows ClearBank clients to integrate with ClearBank services and perform actions such as managing accounts and payments.',
+      'The Financial Institution API allows ClearBank clients to integrate with ClearBank services and perform actions such as managing accounts and payments.',
     seoTitle: 'What is the Financial Institution API (FI API)?',
     seoDescription:
       'Learn what the Financial Institution API is and how clients use it to manage accounts and payments.',
@@ -2347,6 +2332,21 @@ const glossaryTerms = [
       'Learn what a credit entry is and how it increases an account balance.',
     relatedTerms: ['debit'],
   },
+
+  {
+  id: 'scheme',
+  term: 'Scheme',
+  acronym: '',
+  /* aliases: ['Card Scheme', 'Card Network', 'Visa', 'Mastercard'], */
+  regions: ['uk'],
+  category: 'cards',
+  definition:
+    `A payment scheme is a set of rules, standards and processes used by participating financial institutions to process payments. Examples include Bacs, Faster Payments, CHAPS and SEPA.`,
+  seoTitle: 'What is a Scheme?',
+  seoDescription:
+    'Learn what a scheme is and how networks facilitate payment transactions.',
+  relatedTerms: ['issuer', 'processor', 'settlement'],
+},
 
 ];
 
