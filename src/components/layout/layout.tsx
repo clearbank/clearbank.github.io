@@ -173,7 +173,7 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
               onMobileNavigationToggle={toggleMobileNavigation}
               mobileNavigationId={mobileNavigationId}
             />
-            <HeaderMenu items={menuItems} />
+            {!hasLeftNavigation && ( <HeaderMenu items={menuItems} /> )}
           </Styles.HeaderWrapper>
 
           {hasLeftNavigation && isMobileNavigationOpen && (

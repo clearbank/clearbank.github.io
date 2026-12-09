@@ -9,6 +9,7 @@ interface OperationLink {
   id: string
   title: string
   method: string
+  level: number
 }
 
 const normalize = (path: string) => path.replace(/\/$/, '')
@@ -52,9 +53,9 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
 
   const [operations, setOperations] = useState<OperationLink[]>([])
 
-  useEffect(() => {
+    useEffect(() => {
     const headings = document.querySelectorAll<HTMLElement>(
-      '.page .endpoint-block-title[data-http-method]'
+      '.page h2.page-menu-entry, .page h3.page-menu-entry, .page .endpoint-block-title[data-http-method]'
     )
 
     const nextOperations = Array.from(headings)
@@ -62,9 +63,10 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
       .map(heading => ({
         id: heading.id,
         title: heading.textContent?.trim() || '',
-        method: heading.dataset.httpMethod || ''
+        method: heading.dataset.httpMethod || '',
+        level: heading.tagName === 'H3' ? 3 : 2
       }))
-      .filter(operation => operation.title !== '' && operation.method !== '')
+      .filter(operation => operation.title !== '')
 
     setOperations(nextOperations)
   }, [currentPath])
@@ -90,15 +92,18 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
 
   return (
     <>
-      <Styles.OperationLabel>API operations</Styles.OperationLabel>
-
-      <Styles.OperationList aria-label='API operations'>
+      <Styles.OperationList aria-label='Page sections and API operations'>
         {operations.map(operation => (
-          <li key={operation.id}>
+          <li
+            key={operation.id}
+            style={{ paddingLeft: operation.level === 3 ? 16 : 0 }}
+          >
             <Styles.OperationLink href={`#${operation.id}`}>
-              <Styles.MethodBadge $method={operation.method}>
-                {operation.method}
-              </Styles.MethodBadge>
+              {operation.method && (
+                <Styles.MethodBadge $method={operation.method}>
+                  {operation.method}
+                </Styles.MethodBadge>
+              )}
               <span>{operation.title}</span>
             </Styles.OperationLink>
           </li>
@@ -118,9 +123,11 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
           const isRootExpanded = expandedIds.has(item.menuItem.id)
 
           // Root category pages are empty containers; link to their first child.
-          const rootHref = hasSubItems
-            ? item.subMenuItems[0].fields.slug
-            : item.menuItem.slug
+          const firstSubItem = item.subMenuItems?.[0]
+          const rootHref =
+            firstSubItem?.leafMenuItems?.[0]?.fields.slug ||
+            firstSubItem?.fields.slug ||
+            item.menuItem.slug
 
           return (
             <li key={item.menuItem.id}>
@@ -161,7 +168,7 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
                         <Styles.Row>
                           <Styles.NavLink
                             as={Link}
-                            to={subItem.fields.slug}
+                            to={ hasLeafItems ? subItem.leafMenuItems[0].fields.slug : subItem.fields.slug }
                             aria-current={
                               isCurrentPage(subItem.fields.slug, currentPath)
                                 ? 'page'

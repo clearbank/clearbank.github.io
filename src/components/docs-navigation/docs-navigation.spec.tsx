@@ -104,3 +104,57 @@ test('shows current-page operations and removes them when navigating to a guide'
   expect(queryByRole('list', { name: 'API operations' }))
     .not.toBeInTheDocument()
 })
+
+test('lists guidance and endpoints once, in document order', () => {
+  const { getByRole } = render(
+    <>
+      <section className='page'>
+        <h2 id='guidance' className='page-menu-entry'>Guidance</h2>
+        <h3 id='simulation' className='page-menu-entry'>Simulation</h3>
+        <h3
+          id='create-account'
+          className='page-menu-entry endpoint-block-title'
+          data-http-method='POST'
+        >
+          Create account
+        </h3>
+      </section>
+      <Component {...buildProps('/uk/docs/api/overview')} />
+    </>
+  )
+
+  const list = getByRole('list', {
+    name: 'Page sections and API operations'
+  })
+  const links = Array.from(list.querySelectorAll('a'))
+
+  expect(links.map(link => link.getAttribute('href'))).toEqual([
+    '#guidance',
+    '#simulation',
+    '#create-account'
+  ])
+  expect(links.map(link => link.textContent)).toEqual([
+    'Guidance',
+    'Simulation',
+    'POSTCreate account'
+  ])
+})
+
+test('category links skip empty containers and fall back to child pages', () => {
+  const props = buildProps('/uk/docs/api/overview/detail')
+  const { getByText, rerender } = render(<Component {...props} />)
+
+  expect(getByText('API')).toHaveAttribute(
+    'href', '/uk/docs/api/overview/detail'
+  )
+  expect(getByText('Overview')).toHaveAttribute(
+    'href', '/uk/docs/api/overview/detail'
+  )
+
+  const withoutLeaves = buildProps('/uk/docs/api/overview')
+  withoutLeaves.items[0].subMenuItems[0].leafMenuItems = []
+  rerender(<Component {...withoutLeaves} />)
+
+  expect(getByText('API')).toHaveAttribute('href', '/uk/docs/api/overview')
+  expect(getByText('Overview')).toHaveAttribute('href', '/uk/docs/api/overview')
+})
