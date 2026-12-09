@@ -55,8 +55,7 @@ export const shadows = {
 export const zIndex = {
   header: 1,
   subMenu: 1,
-  homeBanner: 0,
-  searchModal: 10000
+  homeBanner: 0
 }
 
 export const borderRadius = {
