@@ -139,7 +139,6 @@ const technicalReferenceTerms = [
     ],
     category: 'entity-identifiers',
     regions: ['uk', 'eu'],
-    usedIn: { uk: ['Bacs Direct Debit'], eu: ['SEPA Direct Debit'] },
     definition:
       'A MandateId identifies a mandate. Some APIs and webhooks may use DirectDebitMandateId for the same general concept.',
     externalLinks: [],
@@ -200,7 +199,6 @@ const technicalReferenceTerms = [
     ],
     category: 'entity-identifiers',
     regions: ['uk', 'eu'],
-    usedIn: { eu: ['SEPA Instant Credit Transfer', 'SEPA Direct Debit'] },
     definition:
       'An OriginalTransactionId identifies the earlier transaction to which a subsequent operation relates.',
     externalLinks: [],
@@ -233,7 +231,7 @@ const technicalReferenceTerms = [
     ],
     category: 'payment-references',
     regions: ['uk', 'eu'],
-    usedIn: { uk: ['CHAPS', 'Multi-currency payments'], eu: ['T2', 'SEPA Direct Debit'] },
+    usedIn: ['Faster Payments', 'CHAPS'],
     definition:
       'An EndToEndId is a payment reference supplied by the initiating party.',
     externalLinks: [],
@@ -297,7 +295,6 @@ const technicalReferenceTerms = [
     ],
     category: 'payment-references',
     regions: ['uk', 'eu'],
-    usedIn: { uk: ['Faster Payments', 'CHAPS', 'Cross-border GBP', 'SEPA Credit Transfer UK'], eu: ['SEPA Credit Transfer', 'SEPA Instant Credit Transfer', 'T2', 'SEPA Direct Debit'] },
     definition:
       'EndToEndIdentification is a payment reference assigned by the initiating party to identify the transaction, passed unchanged through the payment chain.',
     externalLinks: [],
@@ -422,7 +419,6 @@ const technicalReferenceTerms = [
     ],
     category: 'scheme-identifiers',
     regions: ['uk', 'eu'],
-    usedIn: { uk: ['Account reporting'], eu: ['Statements'] },
     definition:
       'An ActualEndToEndTransactionId is the reference associated with a transaction, where available. Its value and format depend on the payment type, scheme and direction.',
     externalLinks: [],
@@ -521,7 +517,7 @@ const technicalReferenceTerms = [
     ],
     category: 'scheme-identifiers',
     regions: ['uk', 'eu'],
-    usedIn: { uk: ['SEPA Credit Transfer UK', 'SWIFT'], eu: ['T2'] },
+    usedIn: { uk: ['SWIFT'], eu: ['T2'] },
     definition:
       'A Unique End-to-End Transaction Reference (UETR) is a unique reference used to track a payment across the applicable payment network. It is used for payments carried over SWIFT, including CHAPS and Cross-border GBP payments.', 
     externalLinks: [
@@ -901,7 +897,6 @@ const technicalReferenceTerms = [
   ],
   category: 'scheme',
   regions: ['eu'],
-  usedIn: { eu: ['Statements'] },
   definition:
   'A SchemeEndToEndId is a scheme-specific payment reference used for applicable multi-currency payments.',
   externalLinks: [],
