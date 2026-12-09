@@ -25,11 +25,13 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
   children,
   pageContext,
   hideFooterNavigation,
+  articleBreadcrumb,
 }): JSX.Element => {
   const { menuItems } = pageContext
   const currentPath = location?.pathname || ""
   const hasLeftNavigation = /^\/(uk|eu)\/docs(\/|$)/.test(currentPath)
   const hasRightNavigation = !!data?.mdx?.frontmatter?.showPageMenu
+  const hasArticleToolbar = hasRightNavigation || !!articleBreadcrumb
 
   const mobileNavigationId = "docs-navigation-modal"
   const leftNavigationId = "docs-navigation-panel"
@@ -187,7 +189,7 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
       window.removeEventListener('resize', updateHeight)
       content.style.removeProperty('--article-toolbar-height')
     }
-  }, [hasRightNavigation])
+  }, [hasArticleToolbar])
 
   return (
     <ThemeProvider location={location}>
@@ -290,8 +292,11 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
           )}
 
           <Styles.ContentWrapper ref={contentWrapperRef}>
-            {hasRightNavigation && (
+            {hasArticleToolbar && (
               <Styles.ArticleToolbar ref={articleToolbarRef}>
+                {articleBreadcrumb}
+
+                {hasRightNavigation && (
                 <Styles.OnThisPageDisclosure>
                   <Styles.OnThisPageButton
                     ref={pageMenuButtonRef}
@@ -338,6 +343,7 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
   </Styles.OnThisPagePanel>
 )}
                 </Styles.OnThisPageDisclosure>
+                )}
               </Styles.ArticleToolbar>
             )}
 

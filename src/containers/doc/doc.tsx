@@ -12,6 +12,9 @@ import * as Styles from './doc.styles'
 
 import 'src/components/styles.css'
 
+import { Link } from 'gatsby'
+import { IMenu } from 'src/components/menu/menu.types'
+
 export default function Doc(props: any) {
   const { data } = props;
   
@@ -22,8 +25,48 @@ export default function Doc(props: any) {
   const pageTitle = data.mdx.fields.title
   const pageId = kebabCase(data.mdx.fields.title.toLowerCase())
 
+  const currentPath = (
+    props.pageContext.slug || data.mdx.fields.slug || props.location?.pathname || ''
+  ).replace(/\/+$/, '')
+
+  const region = currentPath.split('/').filter(Boolean)[0] === 'eu' ? 'eu' : 'uk'
+  const menuItems: IMenu[] = props.pageContext.menuItems || []
+
+  const parentCategory = menuItems.find(({ menuItem }) => {
+    const categoryPath = menuItem.slug.replace(/\/+$/, '')
+
+    return (
+      categoryPath !== '' &&
+      categoryPath !== currentPath &&
+      currentPath.startsWith(`${categoryPath}/`)
+    )
+  })
+
+  const firstSubItem = parentCategory?.subMenuItems?.[0]
+  const parentCategoryPath =
+    firstSubItem?.leafMenuItems?.[0]?.fields.slug ||
+    firstSubItem?.fields.slug ||
+    parentCategory?.menuItem.slug
+
   return (
-    <Layout {...props}>
+        <Layout
+      {...props}
+      articleBreadcrumb={
+        <Styles.ArticleBreadcrumb aria-label='Breadcrumb'>
+          <Link to={`/${region}`}>Home</Link>
+
+          {parentCategory && parentCategoryPath && (
+            <>
+              <span aria-hidden='true'> / </span>
+              <Link to={parentCategoryPath}>{parentCategory.menuItem.title}</Link>
+            </>
+          )}
+
+          <span aria-hidden='true'> / </span>
+          <span aria-current='page'>{pageTitle}</span>
+        </Styles.ArticleBreadcrumb>
+      }
+    >
       <Styles.Page className='page' id={`doc-page-${pageId}`} key={pageId}>
         <Styles.Title id='pageTitle' className="page-menu-entry">
           {pageTitle}

@@ -67,6 +67,20 @@ describe('Component', () => {
   expect(
     queryByRole('link', { name: 'Test heading' })
   ).not.toBeInTheDocument()
-  expect(button).toHaveFocus()
+  expect(button).toHaveFocus() })
+
+    test('shows a breadcrumb without the page menu', () => {
+    component.unmount()
+
+    const { getByRole, queryByRole } = render(
+      <Component
+        {...defaultProps}
+        articleBreadcrumb={<nav aria-label='Breadcrumb'>Home / Guide</nav>}
+      />
+    )
+
+    expect(getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible()
+    expect(queryByRole('button', { name: 'On this page' })).not.toBeInTheDocument()
+  })
 })
-})
+
