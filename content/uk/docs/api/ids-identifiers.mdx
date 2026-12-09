@@ -16,7 +16,7 @@ When working with ClearBank APIs and webhooks, you might encounter several diffe
 
 For example, a payment journey might include:
 
-- A payment reference such as `EndToEndId`, `EndToEndIdentification` or `EndToEndTransactionId`
+- A payment reference such as `EndToEndId` or `EndToEndIdentification`, depending on the payment type
 - A ClearBank identifier such as `PaymentId` or `TransactionId`
 - A scheme-related identifier, where applicable, such as an `FPID`, `CreditItemId` or `UETR`
 
@@ -103,7 +103,7 @@ A payment scheme or ClearBank's scheme-specific processing may provide additiona
 | Identifier | Stands for | Use |
 |------------|------------|-----|
 | `FPID` | Faster Payments Identifier | The Faster Payments reference generated when a payment is sent to the scheme |
-| `UETR` | Unique End-to-end Transaction Reference | A scheme or network reference, where supported, used to identify the payment in scheme or reporting data. It's different from `EndToEndId`, which is assigned by the initiating party |
+| `UETR` | Unique End-to-end Transaction Reference | The SWIFT payment tracking reference for CHAPS and Cross-border GBP payments. It's different from `EndToEndId`, which is assigned by the initiating party |
 | `BacsTransactionId` | Bacs Transaction ID | ClearBank identifier associated with a transaction processed through Bacs |
 | `ServiceUserNumber` | Service User Number (SUN) | A Bacs service user identifier associated with your Bacs registration |
 | `ActualEndToEndTransactionId` | Actual End-to-End Transaction ID | The scheme-specific or processing reference associated with the transaction, where available. Its value depends on the payment type and direction.|
@@ -118,13 +118,13 @@ A payment scheme or ClearBank's scheme-specific processing may provide additiona
 
 Different payment types and schemes use different identifiers. The identifiers available can also vary by payment direction, endpoint, webhook and processing outcome. Use the following table as a guide to the identifiers you might encounter for each payment type.
 
-| Payment type | Client or payment reference | ClearBank identifiers | Scheme or network identifiers |
+| Payment type | Payment reference fields | ClearBank identifiers | Scheme or network identifiers |
 |--------------|-------------------|-----------------------|---------------------------|
 | Faster Payments | `EndToEndIdentification` | `PaymentId`, `TransactionId` | `FPID`, which may appear as `ActualEndToEndTransactionId` in a transaction webhook |
 | CHAPS | `EndToEndIdentification`, `InstructionIdentification` | `PaymentId`, `TransactionId` | `UETR` |
 | Bacs Direct Credit | `EndToEndTransactionId`, where provided | `BacsTransactionId`, `TransactionId` | `ServiceUserNumber`; `ActualEndToEndTransactionId`, where provided |
 | Bacs Direct Debit | The collection reference, where provided | `BacsTransactionId`, `TransactionId`, `DirectDebitMandateId` | `ServiceUserNumber`; `ActualEndToEndTransactionId`, where provided |
-| Cheques | The applicable cheque or message reference | `TransactionId` | `CreditItemId`, which may appear as `ActualEndToEndTransactionId` for the related transaction |
+| Cheques | The Message ID supplied at deposit | `TransactionId` | `CreditItemId`, which may appear as `ActualEndToEndTransactionId` for the related transaction |
 | Cross-border GBP | `EndToEndIdentification`, `InstructionIdentification` | `PaymentId`, `TransactionId` | `UETR` |
 | SEPA Credit Transfer UK | `EndToEndIdentification`, `InstructionIdentification` | `PaymentId`, `TransactionId` | `UETR`, where supported |
 | Multi-currency and cross-border wire payments | `EndToEndIdentification`, `InstructionIdentification` | `PaymentId`, `TransactionId` | `UETR`, where supported |
