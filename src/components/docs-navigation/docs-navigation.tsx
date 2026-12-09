@@ -5,6 +5,8 @@ import Link from 'src/components/link'
 import * as Styles from './docs-navigation.styles'
 import * as Types from './docs-navigation.types'
 
+import arrowIcon from '../../../static/assets/images/arrow-icon.svg'
+
 interface OperationLink {
   id: string
   title: string
@@ -98,7 +100,13 @@ const DocsNavigation: React.FC<Types.DocsNavigationProps> = ({
             key={operation.id}
             style={{ paddingLeft: operation.level === 3 ? 16 : 0 }}
           >
-            <Styles.OperationLink href={`#${operation.id}`}>
+            <Styles.OperationLink
+              href={`#${operation.id}`}
+              $level={operation.level}
+            >
+              {!operation.method && (
+                <Styles.HeadingArrow src={arrowIcon} alt='' aria-hidden='true' />
+              )}
               {operation.method && (
                 <Styles.MethodBadge $method={operation.method}>
                   {operation.method}

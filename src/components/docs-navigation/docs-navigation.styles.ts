@@ -69,7 +69,7 @@ export const OperationList = styled.ul`
   padding-left: 12px;
 `
 
-export const OperationLink = styled.a`
+export const OperationLink = styled.a<{ $level: number }>`
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -78,6 +78,8 @@ export const OperationLink = styled.a`
   text-decoration: none;
   font-size: 14px;
   line-height: 1.5;
+
+  font-weight: ${props => props.$level === 2 ? 600 : 400};
 
   &:hover {
     text-decoration: underline;
@@ -123,4 +125,11 @@ export const OperationLabel = styled.p`
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
+`
+
+export const HeadingArrow = styled.img`
+  flex: 0 0 auto;
+  width: 12px;
+  height: auto;
+  margin-top: 5px;
 `
