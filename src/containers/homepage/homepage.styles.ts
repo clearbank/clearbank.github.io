@@ -8,7 +8,7 @@ export const PageTitle = styled.h1`
   font-weight: 600;
 
   @media screen and (min-width: ${breakpoints.medium}) {
-    line-height: 46px;
+    line-height: 1.15;
     font-size: 64px;
   }
 `
@@ -79,6 +79,13 @@ export const IntroductionTitle = styled.h2`
 export const Page = styled.section`
   position: relative;
   scroll-margin-top: ${heights.header};
+  &:first-of-type {
+    padding-top: 24px;
+
+    @media screen and (min-width: ${breakpoints.medium}) {
+      padding-top: 40px;
+    }
+  }
 
   & + & {
     margin-top: 60px;

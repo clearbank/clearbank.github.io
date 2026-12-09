@@ -228,6 +228,12 @@ export const ContentWrapper = styled.article`
       margin-top: 50px;
     }
   }
+
+  .page .page-menu-entry[id] {
+    scroll-margin-top: calc(
+      ${headerHeight} + var(--article-toolbar-height, 0px) + 16px
+    );
+  }
 `
 
 export const InnerContentWrapper = styled.main`

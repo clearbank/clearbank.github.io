@@ -42,6 +42,8 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
   const mobileNavigationTriggerRef = useRef<HTMLElement | null>(null)
   const pageMenuButtonRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+  const articleToolbarRef = useRef<HTMLDivElement>(null)
+  const contentWrapperRef = useRef<HTMLElement>(null)
 
   const openMobileNavigation = () => {
     if (hasWindow()) {
@@ -158,6 +160,35 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
 
   const slug = data?.mdx?.fields?.slug
 
+    useLayoutEffect(() => {
+    const toolbar = articleToolbarRef.current
+    const content = contentWrapperRef.current
+
+    if (!toolbar || !content) return
+
+    const updateHeight = () => {
+      content.style.setProperty(
+        '--article-toolbar-height',
+        `${toolbar.getBoundingClientRect().height}px`
+      )
+    }
+
+    updateHeight()
+
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updateHeight)
+      : null
+
+    observer?.observe(toolbar)
+    window.addEventListener('resize', updateHeight)
+
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', updateHeight)
+      content.style.removeProperty('--article-toolbar-height')
+    }
+  }, [hasRightNavigation])
+
   return (
     <ThemeProvider location={location}>
       <MDXProvider components={mdxComponents}>
@@ -258,9 +289,9 @@ const Layout: React.FunctionComponent<Types.LayoutProps> = ({
             </Styles.LeftSidebarWrapper>
           )}
 
-          <Styles.ContentWrapper>
+          <Styles.ContentWrapper ref={contentWrapperRef}>
             {hasRightNavigation && (
-              <Styles.ArticleToolbar>
+              <Styles.ArticleToolbar ref={articleToolbarRef}>
                 <Styles.OnThisPageDisclosure>
                   <Styles.OnThisPageButton
                     ref={pageMenuButtonRef}
