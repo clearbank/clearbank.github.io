@@ -61,6 +61,11 @@ describe('stripFrontmatter', () => {
 
     expect(stripFrontmatter(source)).toBe(source)
   })
+
+  test('removes frontmatter ending at EOF without a newline', () => {
+    const source = '---\r\ntitle: "Embedded Banking"\r\norder: 5\r\n---'
+    expect(stripFrontmatter(source)).toBe('')
+  })
 })
 
 describe('stripImports', () => {

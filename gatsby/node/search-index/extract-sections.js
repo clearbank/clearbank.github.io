@@ -15,7 +15,7 @@ const { extractEndpointFields } = require('./endpoint-fields')
  * never end up in search snippets.
  */
 function stripFrontmatter (source) {
-  return source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+  return source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
 }
 
 /**
