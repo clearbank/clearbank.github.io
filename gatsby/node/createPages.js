@@ -4,7 +4,6 @@ const redirects = require('./static-data/redirects.json')
 const euHomeContent = require('./static-data/eu-home-content.json')
 const ukHomeContent = require('./static-data/uk-home-content.json')
 const { buildSearchIndex } = require('./search-index/build-index')
-const endpointDocuments = require('../../data/endpoints.json')
 
 const ALL_PAGES_SCHEMA = `
   query {
@@ -48,6 +47,7 @@ const REPOSITORY_OWNER = 'clearbank'
 const REPOSITORY_NAME = 'clearbank.github.io'
 
 module.exports = async ({ graphql, actions, reporter }) => {
+  const endpointDocuments = require('../../data/endpoints.json')
   const { createPage, createRedirect } = actions
 
   redirects.forEach(redirect => createRedirect({
