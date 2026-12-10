@@ -162,6 +162,16 @@ const SidebarToggleBase = styled.button`
 `
 
 export const LeftSidebarToggle = styled(SidebarToggleBase)<{ isCollapsed?: boolean }>`
+  background: transparent;
+  color: ${colors.brandDark};
+  font-size: 24px;
+  font-weight: 700;
+
+  &:hover {
+    background: ${colors.brandGrayLight};
+    color: ${colors.wedgewoodapprox};
+  }
+    
   align-self: ${props => props.isCollapsed ? 'center' : 'flex-end'};
   margin: ${props => props.isCollapsed ? '0 0 16px 0' : '0 0 16px auto'};
 `
