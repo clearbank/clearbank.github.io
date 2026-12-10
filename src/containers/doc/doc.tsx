@@ -47,6 +47,7 @@ export default function Doc(props: any) {
 
 export const Head: React.FC<any> = ({ data }) => {
   const { mdx } = data;
+  const isDirectPage = /^\/(uk|eu)\/direct(?:\/|$)/.test(mdx.fields.slug)
   // meta tags
   const metaTitle = mdx.frontmatter.metaTitle
   const metaDescription = mdx.frontmatter.metaDescription
@@ -87,6 +88,7 @@ export const Head: React.FC<any> = ({ data }) => {
           title='Markdown source'
         />
       ) : null}
+      {isDirectPage ? ( <meta name='robots' content='noindex' /> ) : null}
     </>
   )
 }
