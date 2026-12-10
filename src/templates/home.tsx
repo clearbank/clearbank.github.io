@@ -1,5 +1,5 @@
 import React from 'react'
-import { graphql } from 'gatsby'
+import { graphql, HeadFC } from 'gatsby'
 
 import HomePage from 'src/containers/homepage'
 
@@ -29,7 +29,7 @@ export const pageQuery = graphql`
   }
 `
 
-export const Head = ({ location }) => {
+export const Head: HeadFC = ({ location }) => {
   const isEu = location.pathname.startsWith('/eu')
   const region = isEu ? 'EU' : 'UK'
   const canonical = `https://clearbank.github.io/${isEu ? 'eu' : 'uk'}/`
