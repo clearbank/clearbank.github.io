@@ -45,3 +45,20 @@ export const ShareContainer = styled.div<{ isFirstEntry?: boolean }>`
   // first headline has larger margin top
   top: ${({ isFirstEntry }) => (isFirstEntry ? '15px' : '3px;')};
 `
+
+export const ArticleBreadcrumb = styled.nav`
+  flex: 0 0 100%;
+  color: #356b70;
+  font-family: ${fonts.body};
+  font-size: 12px;
+  line-height: 1.4;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+`
