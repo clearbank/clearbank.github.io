@@ -1,0 +1,2615 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "ClearBank Card Management API",
+    "description": "API for issuing and managing payment cards.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/cards": {
+      "post": {
+        "tags": [
+          "Cards"
+        ],
+        "summary": "Issue a new card",
+        "description": "Issues a new payment card for a customer, linked to a specified account and card product. The caller must supply a unique client-generated identifier. On success the response contains the card identifier and the masked PAN.",
+        "operationId": "issue-card",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "description": "The card issuance details.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCardRequest"
+              },
+              "example": {
+                "id": "ISSUE-20260707-0001",
+                "productId": "standard-debit-card",
+                "customerId": "b8d7cdb5-b975-4a28-b58a-3e0a901f6f5f",
+                "accountId": "a9f38d7d-3f80-4b99-8763-1d1e533f8e22",
+                "authorisationControls": {
+                  "allowGambling": false,
+                  "allowAdultContent": false,
+                  "allowFuel": true,
+                  "allowGaming": false,
+                  "allowContactless": true
+                },
+                "limits": {
+                  "singleTransaction": 500,
+                  "contactless": 100.00
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueCardResponse"
+                },
+                "example": {
+                  "id": "card_4a70722d",
+                  "pan": "411111******1111"
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "id": [
+                      "'Id' must not be empty.",
+                      "'Id' must be between 1 and 36 characters. You entered 40 characters."
+                    ],
+                    "productId": [
+                      "'Product Id' must not be empty.",
+                      "'Product Id' must be between 1 and 36 characters. You entered 40 characters.",
+                      "Invalid product"
+                    ],
+                    "customerId": [
+                      "'Customer Id' must not be empty.",
+                      "Customer ID not found",
+                      "Customer telephone is required"
+                    ],
+                    "accountId": [
+                      "'Account Id' must not be empty.",
+                      "Account not found",
+                      "Account is not active",
+                      "Account currency is not supported",
+                      "Account does not support credit payments",
+                      "Account does not support debit payments"
+                    ],
+                    "limits.contactless": [
+                      "'Contactless' must be greater than or equal to '0'.",
+                      "Contactless limit must not exceed 100."
+                    ],
+                    "limits.singleTransaction": [
+                      "'Single Transaction' must be greater than '0'.",
+                      "Single transaction limit exceeded"
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 409,
+                  "title": "Conflict",
+                  "errors": {
+                    "id": [
+                      "Card id is already in use."
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cards/{cardId}": {
+      "get": {
+        "tags": [
+          "Cards"
+        ],
+        "summary": "Get a card",
+        "description": "Retrieves the current details of a card, including its state, controls, and limits.",
+        "operationId": "get-card",
+        "parameters": [
+          {
+            "name": "cardId",
+            "in": "path",
+            "description": "The unique identifier of the card.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCardResponse"
+                },
+                "example": {
+                  "id": "card_4a70722d",
+                  "state": "Active",
+                  "accountId": "a9f38d7d-3f80-4b99-8763-1d1e533f8e22",
+                  "customerId": "b8d7cdb5-b975-4a28-b58a-3e0a901f6f5f",
+                  "lastFourDigits": "1111",
+                  "isPinSet": true,
+                  "fulfillmentStatus": "Delivered",
+                  "expiryDate": "2030-07",
+                  "createdTime": "2026-07-07T14:30:00Z",
+                  "formFactor": "Physical",
+                  "authorisationControls": {
+                    "allowGambling": false,
+                    "allowAdultContent": false,
+                    "allowFuel": true,
+                    "allowGaming": false,
+                    "allowContactless": true
+                  },
+                  "limits": {
+                    "singleTransaction": 500,
+                    "contactless": 50.00
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Cards"
+        ],
+        "summary": "Update a card",
+        "description": "Updates the controls and limits on an existing card. Only supplied fields are changed.",
+        "operationId": "update-card",
+        "parameters": [
+          {
+            "name": "cardId",
+            "in": "path",
+            "description": "The unique identifier of the card.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "description": "The card fields to update.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCardRequest"
+              },
+              "example": {
+                "authorisationControls": {
+                  "allowGambling": false,
+                  "allowAdultContent": false,
+                  "allowFuel": true,
+                  "allowGaming": false,
+                  "allowContactless": true
+                },
+                "limits": {
+                  "singleTransaction": 1000,
+                  "contactless": 75.00
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "limits.contactless": [
+                      "Contactless limit must not exceed 100."
+                    ],
+                    "limits.singleTransaction": [
+                      "'Single Transaction' must be greater than '0'.",
+                      "Single transaction limit exceeded"
+                    ],
+                    "cardId": [
+                      "The card must not be terminated."
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "errors": {
+                    "cardId": [
+                      "Invalid card ID."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 409,
+                  "title": "Conflict",
+                  "errors": {
+                    "cardId": [
+                      "Card has been modified by another request. Please retry."
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cards/{cardId}/transitions": {
+      "post": {
+        "operationId": "update-card-state",
+        "summary": "Update card state",
+        "description": "Transitions a card to a new state such as Active, Suspended, or Terminated. The transition is validated against the card's current state.",
+        "tags": [
+          "Cards"
+        ],
+        "parameters": [
+          {
+            "name": "cardId",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier of the card whose state is to be updated.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Your access token obtained from our authentication service, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            }
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "required": true,
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            }
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "required": true,
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            }
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "required": true,
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The card state transition details.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCardStateRequest"
+              },
+              "examples": {
+                "suspendRequestedByYou": {
+                  "summary": "Suspend a card at the customer's request",
+                  "value": {
+                    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                    "state": "Suspended",
+                    "reason": "RequestedByYou",
+                    "additionalInformation": "Customer asked to pause the card"
+                  }
+                },
+                "activateOther": {
+                  "summary": "Reactivate a suspended card",
+                  "value": {
+                    "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+                    "state": "Active",
+                    "reason": "Other"
+                  }
+                },
+                "terminateLost": {
+                  "summary": "Terminate a lost card",
+                  "value": {
+                    "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+                    "state": "Terminated",
+                    "reason": "Lost"
+                  }
+                },
+                "terminateDamaged": {
+                  "summary": "Terminate a damaged card",
+                  "value": {
+                    "id": "d4e5f6a7-b8c9-0123-def0-234567890123",
+                    "state": "Terminated",
+                    "reason": "Damaged",
+                    "additionalInformation": "Chip is cracked"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The card state was successfully updated.",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation or the state transition is not permitted.",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "Id": [
+                      "'Id' must not be empty.",
+                      "Request ID is already in use.",
+                      "'Id' must be between 1 and 36 characters. You entered 40 characters.",
+                      "The card is already in a terminated state."
+                    ],
+                    "State": [
+                      "Status must be one of: Active,Terminated,Suspended"
+                    ],
+                    "Reason": [
+                      "'Reason' is not valid for state Active. Allowed reasons: Other, RequestedByYou."
+                    ],
+                    "AdditionalInformation": [
+                      "The length of 'Additional Information' must be 255 characters or fewer."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified card was not found.",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from our authentication service, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+                  "title": "Not Found",
+                  "status": 404,
+                  "errors": {
+                    "cardId": [
+                      "Invalid card ID."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products": {
+      "post": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "create-product",
+        "summary": "Create a new product",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              },
+              "example": {
+                "id": "standard-debit-card",
+                "name": "Standard Debit Card",
+                "institutionId": "08d9dbf0-2a5a-4053-94ff-9b0055d7d4ef",
+                "startDate": "2026-01-01",
+                "binPrefix": "411111",
+                "cardType": "PhysicalMagneticStripe",
+                "fulfillmentPackageId": "standard-package",
+                "cardServiceCode": 201,
+                "expirationOffsetYears": 4,
+                "allowAtm": true,
+                "scaContactlessLimits": {
+                  "cumulativeAmountLimit": 300.00,
+                  "transactionsCountLimit": 5,
+                  "transactionsCurrency": "GBP"
+                },
+                "authorisationControls": {
+                  "allowGambling": false,
+                  "allowInternational": true,
+                  "allowRemote": true,
+                  "allowInPerson": true,
+                  "allowAdultContent": false,
+                  "allowFoodAndDrink": true,
+                  "allowFuel": true,
+                  "allowGaming": false
+                },
+                "limits": {
+                  "singleTransaction": 5000,
+                  "dailySpend": 10000,
+                  "dailyAtmSpend": 500,
+                  "dailyGamblingSpend": 100,
+                  "monthlySpend": 50000
+                },
+                "trustedDomains": [
+                  "https://example.com", 
+                  "https://merchant.example.com"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "id": [
+                      "'Id' must not be empty.",
+                      "'Id' must be between 1 and 36 characters. You entered 40 characters."
+                    ],
+                    "name": [
+                      "'Name' must not be empty.",
+                      "'Name' must be between 1 and 40 characters. You entered 50 characters."
+                    ],
+                    "institutionId": [
+                      "'Institution Id' must not be empty."
+                    ],
+                    "startDate": [
+                      "'Start Date' must not be empty."
+                    ],
+                    "binPrefix": [
+                      "'Bin Prefix' must not be empty.",
+                      "'Bin Prefix' must be between 6 and 10 characters. You entered 4 characters."
+                    ],
+                    "cardType": [
+                      "'Card Type' must not be empty.",
+                      "'Card Type' has a range of values which does not include 'InvalidCardType'."
+                    ],
+                    "fulfillmentPackageId": [
+                      "'Fulfillment Package Id' must not be empty.",
+                      "'Fulfillment Package Id' must be between 1 and 50 characters. You entered 60 characters."
+                    ],
+                    "cardServiceCode": [
+                      "The specified condition was not met for 'Card Service Code'."
+                    ],
+                    "expirationOffsetYears": [
+                      "'Expiration Offset Years' must be between 1 and 10. You entered 11."
+                    ],
+                    "scaContactlessLimits.cumulativeAmountLimit": [
+                      "'Cumulative Amount Limit' must be greater than '0'."
+                    ],
+                    "scaContactlessLimits.transactionsCountLimit": [
+                      "'Transactions Count Limit' must be greater than '0'."
+                    ],
+                    "scaContactlessLimits.transactionsCurrency": [
+                      "'Transactions Currency' must not be empty.",
+                      "'Transactions Currency' must be 3 characters in length. You entered 2 characters."
+                    ],
+                    "allowAtm": [
+                      "'Allow Atm' must not be null."
+                    ],
+                    "limits.singleTransaction": [
+                      "'Single Transaction' must be greater than '0'.",
+                      "SingleTransaction must not exceed 25000."
+                    ],
+                    "limits.dailySpend": [
+                      "'Daily Spend' must be greater than '0'.",
+                      "DailySpend must not exceed 50000."
+                    ],
+                    "limits.dailyAtmSpend": [
+                      "'Daily Atm Spend' must be greater than '0'.",
+                      "DailyAtmSpend must not exceed 1000."
+                    ],
+                    "limits.dailyGamblingSpend": [
+                      "'Daily Gambling Spend' must be greater than '0'.",
+                      "DailyGamblingSpend must not exceed 10000."
+                    ],
+                    "limits.monthlySpend": [
+                      "'Monthly Spend' must be greater than '0'.",
+                      "MonthlySpend must not exceed 500000."
+                    ],
+                    "trustedDomains": [
+                      "'Trusted Domains' must not be empty.",
+                      "TrustedDomains must be valid, HTTPS origins per RFC 6454 (e.g. https://example.com)."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 409,
+                  "title": "Conflict",
+                  "errors": {
+                    "id": [
+                      "Product Id has already been associated with a different payload."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{productId}": {
+      "patch": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "update-product",
+        "summary": "Update a product",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "description": "Identifier of the card product.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequest"
+              },
+              "example": {
+                "authorisationControls": {
+                  "allowGambling": false,
+                  "allowInternational": true,
+                  "allowRemote": true,
+                  "allowInPerson": true,
+                  "allowAdultContent": false,
+                  "allowFoodAndDrink": true,
+                  "allowFuel": true,
+                  "allowGaming": false
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 404,
+                  "title": "Not Found",
+                  "errors": {
+                    "productId": [
+                      "Invalid product ID."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                },
+                "example": {
+                  "status": 409,
+                  "title": "Conflict",
+                  "errors": {
+                    "productId": [
+                      "Product has been modified by another request. Please retry."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "get-product",
+        "summary": "Get a product",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "schema": {
+              "type": "string",
+              "example": "****** token>>"
+            },
+            "required": true
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature",
+            "in": "header",
+            "description": "The HTTP Request's digital Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Content-Digest",
+            "in": "header",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "schema": {
+              "type": "string",
+              "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+            },
+            "required": true
+          },
+          {
+            "name": "Signature-Input",
+            "in": "header",
+            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "schema": {
+              "type": "string",
+              "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+            },
+            "required": true
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "description": "Identifier of the card product.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductResponse"
+                },
+                "example": {
+                  "id": "standard-debit-card",
+                  "name": "Standard Debit Card",
+                  "binPrefix": "411111",
+                  "institutionId": "08d9dbf0-2a5a-4053-94ff-9b0055d7d4ef",
+                  "authorisationControls": {
+                    "allowGambling": false,
+                    "allowInternational": true,
+                    "allowRemote": true,
+                    "allowInPerson": true,
+                    "allowAdultContent": false,
+                    "allowFoodAndDrink": true,
+                    "allowFuel": true,
+                    "allowGaming": false
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "Authorization": {
+                "description": "Your access token obtained from External Gateway, as a bearer token.",
+                "schema": {
+                  "type": "string",
+                  "example": "****** token>>"
+                }
+              },
+              "X-Idempotency-Key": {
+                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+                }
+              },
+              "Signature": {
+                "description": "The HTTP Request's digital Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
+                }
+              },
+              "Content-Digest": {
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "schema": {
+                  "type": "string",
+                  "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
+                }
+              },
+              "Signature-Input": {
+                "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+                "schema": {
+                  "type": "string",
+                  "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProductAuthorisationControlsRequest": {
+        "description": "Merchant category authorisation controls to apply to a product.",
+        "properties": {
+          "allowGambling": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with gambling merchants are permitted.",
+            "nullable": true
+          },
+          "allowInternational": {
+            "type": "boolean",
+            "description": "Indicates whether international transactions are permitted.",
+            "nullable": true
+          },
+          "allowRemote": {
+            "type": "boolean",
+            "description": "Indicates whether remote or online transactions are permitted.",
+            "nullable": true
+          },
+          "allowInPerson": {
+            "type": "boolean",
+            "description": "Indicates whether card-present transactions are permitted.",
+            "nullable": true
+          },
+          "allowAdultContent": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with adult-content merchants are permitted.",
+            "nullable": true
+          },
+          "allowFoodAndDrink": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with food and drink merchants are permitted.",
+            "nullable": true
+          },
+          "allowFuel": {
+            "type": "boolean",
+            "description": "Indicates whether fuel purchases are permitted.",
+            "nullable": true
+          },
+          "allowGaming": {
+            "type": "boolean",
+            "description": "Indicates whether gaming-related purchases are permitted.",
+            "nullable": true
+          }
+        }
+      },
+      "ProductAuthorisationControlsResponse": {
+        "description": "The merchant category authorisation controls applied to a product.",
+        "required": [
+          "allowGambling",
+          "allowInternational",
+          "allowRemote",
+          "allowInPerson",
+          "allowAdultContent",
+          "allowFoodAndDrink",
+          "allowFuel",
+          "allowGaming"
+        ],
+        "type": "object",
+        "properties": {
+          "allowGambling": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with gambling merchants are permitted."
+          },
+          "allowInternational": {
+            "type": "boolean",
+            "description": "Indicates whether international transactions are permitted."
+          },
+          "allowRemote": {
+            "type": "boolean",
+            "description": "Indicates whether remote or online transactions are permitted."
+          },
+          "allowInPerson": {
+            "type": "boolean",
+            "description": "Indicates whether card-present transactions are permitted."
+          },
+          "allowAdultContent": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with adult-content merchants are permitted."
+          },
+          "allowFoodAndDrink": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with food and drink merchants are permitted."
+          },
+          "allowFuel": {
+            "type": "boolean",
+            "description": "Indicates whether fuel purchases are permitted."
+          },
+          "allowGaming": {
+            "type": "boolean",
+            "description": "Indicates whether gaming-related purchases are permitted."
+          }
+        }
+      },
+      "CardAuthorisationControlsRequest": {
+        "description": "Merchant category authorisation controls to apply to a card.",
+        "type": "object",
+        "properties": {
+          "allowGambling": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with gambling merchants are permitted. During a funding authorisation request, if the product disables this category, the product setting takes priority regardless of the card value.",
+            "nullable": true
+          },
+          "allowAdultContent": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with adult-content merchants are permitted.  During a funding authorisation request, if the product disables this category, the product setting takes priority regardless of the card value.",
+            "nullable": true
+          },
+          "allowFuel": {
+            "type": "boolean",
+            "description": "Indicates whether fuel purchases are permitted. During a funding authorisation request, if the product disables this category, the product setting takes priority regardless of the card value.",
+            "nullable": true
+          },
+          "allowGaming": {
+            "type": "boolean",
+            "description": "Indicates whether gaming-related purchases are permitted. During a funding authorisation request, if the product disables this category, the product setting takes priority regardless of the card value.",
+            "nullable": true
+          },
+          "allowContactless": {
+            "type": "boolean",
+            "description": "Indicates whether contactless payments are permitted.  During a funding authorisation request, if the product disables this category, the product setting takes priority regardless of the card value.",
+            "nullable": true
+          }
+        }
+      },
+      "CardAuthorisationControlsResponse": {
+        "description": "The merchant category authorisation controls applied to a card.",
+        "required": [
+          "allowGambling",
+          "allowAdultContent",
+          "allowFuel",
+          "allowGaming",
+          "allowContactless"
+        ],
+        "type": "object",
+        "properties": {
+          "allowGambling": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with gambling merchants are permitted."
+          },
+          "allowAdultContent": {
+            "type": "boolean",
+            "description": "Indicates whether transactions with adult-content merchants are permitted."
+          },
+          "allowFuel": {
+            "type": "boolean",
+            "description": "Indicates whether fuel purchases are permitted."
+          },
+          "allowGaming": {
+            "type": "boolean",
+            "description": "Indicates whether gaming-related purchases are permitted."
+          },
+          "allowContactless": {
+            "type": "boolean",
+            "description": "Indicates whether contactless payments are permitted."
+          }
+        }
+      },
+      "CardFormFactor": {
+        "type": "string",
+        "description": "The physical or virtual form factor of the card.",
+        "enum": [
+          "Physical",
+          "Virtual"
+        ]
+      },
+      "CardLimitsRequest": {
+        "description": "Spending limits to apply when issuing a card.",
+        "required": [
+          "contactless"
+        ],
+        "properties": {
+          "singleTransaction": {
+            "minimum": 1,
+            "nullable": true,
+            "type": "integer",
+            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25000 and the product limit.",
+            "format": "int32"
+          },
+          "contactless": {
+            "minimum": 0,
+            "maximum": 100,
+            "type": "number",
+            "description": "Maximum amount permitted for a contactless transaction. During a funding authorisation request, the product's contactless limit takes priority; if the card value exceeds the product limit, the product limit is applied.",
+            "format": "double"
+          }
+        }
+      },
+      "CardLimitsResponse": {
+        "description": "The spending limits applied to a card.",
+        "required": [
+          "singleTransaction",
+          "contactless"
+        ],
+        "type": "object",
+        "properties": {
+          "singleTransaction": {
+            "type": "integer",
+            "description": "Maximum amount permitted for a single transaction.",
+            "format": "int32"
+          },
+          "contactless": {
+            "type": "number",
+            "description": "Maximum amount permitted for a contactless transaction.",
+            "format": "double"
+          }
+        }
+      },
+      "CardState": {
+        "type": "string",
+        "description": "The current lifecycle state of the card.",
+        "enum": [
+          "Active",
+          "Suspended",
+          "Terminated",
+          "Unsupported",
+          "Unactivated",
+          "Limited"
+        ]
+      },
+      "FulfillmentStatus": {
+        "type": "string",
+        "description": "The current manufacturing and delivery status of the card.",
+        "enum": [
+          "Issued",
+          "Ordered",
+          "Reordered",
+          "Rejected",
+          "Shipped",
+          "Delivered",
+          "DigitallyPresented"
+        ]
+      },
+      "GetCardResponse": {
+        "description": "Full details of a card.",
+        "required": [
+          "id",
+          "state",
+          "accountId",
+          "customerId",
+          "lastFourDigits",
+          "isPinSet",
+          "fulfillmentStatus",
+          "expiryDate",
+          "createdTime",
+          "formFactor",
+          "authorisationControls",
+          "limits"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the card."
+          },
+          "state": {
+            "$ref": "#/components/schemas/CardState"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Identifier of the account linked to the card.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "description": "Identifier of the customer who owns the card.",
+            "format": "uuid"
+          },
+          "lastFourDigits": {
+            "type": "string",
+            "description": "The last four digits of the card's primary account number (PAN)."
+          },
+          "isPinSet": {
+            "type": "boolean",
+            "description": "Indicates whether the cardholder has set a PIN."
+          },
+          "fulfillmentStatus": {
+            "$ref": "#/components/schemas/FulfillmentStatus"
+          },
+          "expiryDate": {
+            "type": "string",
+            "description": "The card's expiry date in YYYY-MM format."
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "Timestamp of when the card was created.",
+            "format": "date-time"
+          },
+          "formFactor": {
+            "$ref": "#/components/schemas/CardFormFactor"
+          },
+          "authorisationControls": {
+            "$ref": "#/components/schemas/CardAuthorisationControlsResponse"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/CardLimitsResponse"
+          }
+        }
+      },
+      "IssueCardRequest": {
+        "description": "Details required to issue a new card.",
+        "required": [
+          "id",
+          "productId",
+          "customerId",
+          "accountId",
+          "limits"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "type": "string",
+            "description": "Unique identifier supplied by the client for this card issuance request."
+          },
+          "productId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "type": "string",
+            "description": "Identifier of the card product used to issue the card."
+          },
+          "customerId": {
+            "type": "string",
+            "description": "Identifier of the customer who will own the card.",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Identifier of the account linked to the card.",
+            "format": "uuid"
+          },
+          "authorisationControls": {
+            "$ref": "#/components/schemas/CardAuthorisationControlsRequest"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/CardLimitsRequest"
+          }
+        }
+      },
+      "IssueCardResponse": {
+        "description": "Confirmation of a newly issued card.",
+        "required": [
+          "id",
+          "pan"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the issued card."
+          },
+          "pan": {
+            "type": "string",
+            "description": "The masked primary account number (PAN) of the issued card."
+          }
+        }
+      },
+      "UpdateCardLimitsRequest": {
+        "description": "Spending limits to update on an existing card.",
+        "type": "object",
+        "properties": {
+          "singleTransaction": {
+            "type": "integer",
+            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25000 and the product limit.",
+            "format": "int32",
+            "minimum": 1,
+            "nullable": true
+          },
+          "contactless": {
+            "type": "number",
+            "description": "Maximum amount permitted for a contactless transaction. During a funding authorisation request, the product's contactless limit takes priority; if the card value exceeds the product limit, the product limit is applied.",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 100,
+            "nullable": true
+          }
+        }
+      },
+      "UpdateCardRequest": {
+        "description": "Fields to update on an existing card.",
+        "type": "object",
+        "properties": {
+          "authorisationControls": {
+            "$ref": "#/components/schemas/CardAuthorisationControlsRequest"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/UpdateCardLimitsRequest"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "description": "Machine-readable error details following the RFC 7807 problem format.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type.",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "A short human-readable summary of the problem.",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status code for this problem occurrence.",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this occurrence.",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific occurrence.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "description": "A map of field names to arrays of associated error messages.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "UpdateCardStateRequest": {
+        "type": "object",
+        "description": "The request body for updating a card's state.",
+        "required": [
+          "id",
+          "state",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A unique identifier for this state transition request, used for idempotency.",
+            "minLength": 1,
+            "maxLength": 36
+          },
+          "state": {
+            "type": "string",
+            "description": "The target state to transition the card to.",
+            "minLength": 1,
+            "enum": [
+              "Active",
+              "Suspended",
+              "Terminated"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason for the state change. Active and Suspended accept Other and RequestedByYou; Terminated accepts Lost, Stolen, Damaged, Other and RequestedByYou. Values are case-insensitive.",
+            "minLength": 1,
+            "enum": [
+              "RequestedByYou",
+              "Lost",
+              "Stolen",
+              "Damaged",
+              "Other"
+            ]
+          },
+          "additionalInformation": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional information for the state change.",
+            "minLength": 0,
+            "maxLength": 255
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "description": "A machine-readable format for specifying errors in HTTP API responses.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type.",
+            "minLength": 0
+          },
+          "title": {
+            "type": "string",
+            "description": "A short, human-readable summary of the problem type.",
+            "minLength": 0
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status code generated by the origin server for this occurrence of the problem."
+          },
+          "errors": {
+            "type": "object",
+            "description": "A map of field names to arrays of error messages associated with that field.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CreateProductRequest": {
+        "required": [
+          "id",
+          "name",
+          "institutionId",
+          "startDate",
+          "binPrefix",
+          "cardType",
+          "fulfillmentPackageId",
+          "cardServiceCode",
+          "expirationOffsetYears",
+          "scaContactlessLimits",
+          "allowAtm",
+          "limits",
+          "trustedDomains"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "type": "string",
+            "description": "Unique identifier for the product."
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "description": "Display name of the product."
+          },
+          "institutionId": {
+            "type": "string",
+            "description": "Identifier of the institution that owns the product.",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Date from which the product becomes available.",
+            "format": "date"
+          },
+          "binPrefix": {
+            "maxLength": 10,
+            "minLength": 6,
+            "type": "string",
+            "description": "BIN prefix used for cards issued under this product."
+          },
+          "cardType": {
+            "enum": [
+              "PhysicalMagneticStripe",
+              "PhysicalIntegratedCircuit",
+              "PhysicalContactless",
+              "PhysicalCombo",
+              "VirtualPan"
+            ],
+            "type": "string",
+            "description": "Card type."
+          },
+          "fulfillmentPackageId": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "description": "Fulfillment package identifier used when manufacturing cards."
+          },
+          "cardServiceCode": {
+            "type": "integer",
+            "description": "Service code applied to issued cards. Supported values: 201 and 221.",
+            "format": "int32"
+          },
+          "expirationOffsetYears": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Number of years after issuance before cards expire.",
+            "format": "int32"
+          },
+          "scaContactlessLimits": {
+            "$ref": "#/components/schemas/ScaContactlessLimits"
+          },
+          "allowAtm": {
+            "type": "boolean",
+            "description": "Indicates whether ATM transactions are permitted."
+          },
+          "authorisationControls": {
+            "type": "object",
+            "$ref": "#/components/schemas/ProductAuthorisationControlsRequest",
+            "nullable": true
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ProductLimitsRequest"
+          },
+          "trustedDomains": {
+            "type": "array",
+            "description": "Collection of trusted HTTPS origins permitted for the product. Each value must be a valid HTTPS origin as defined by RFC 6454. Paths, query strings, and fragments are not permitted. Domains are normalized and deduplicated case-insensitively.",
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "example": "https://example.com"
+            },
+            "example": [
+              "https://example.com",
+              "https://merchant.example.com",
+              "https://payments.example.com:8443"
+            ]
+          }
+        }
+      },
+      "CreateProductResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the product."
+          }
+        }
+      },
+      "GetProductResponse": {
+        "required": [
+          "id",
+          "name",
+          "binPrefix",
+          "institutionId",
+          "authorisationControls"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the product."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the product."
+          },
+          "binPrefix": {
+            "type": "string",
+            "description": "BIN prefix used by cards issued under this product."
+          },
+          "institutionId": {
+            "type": "string",
+            "description": "The owning institution identifier.",
+            "format": "uuid"
+          },
+          "authorisationControls": {
+            "$ref": "#/components/schemas/ProductAuthorisationControlsResponse"
+          }
+        }
+      },
+      "ProductLimitsRequest": {
+        "required": [
+          "singleTransaction",
+          "dailySpend",
+          "dailyAtmSpend",
+          "dailyGamblingSpend",
+          "monthlySpend"
+        ],
+        "type": "object",
+        "properties": {
+          "singleTransaction": {
+            "maximum": 25000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum amount permitted for a single transaction.",
+            "format": "int32"
+          },
+          "dailySpend": {
+            "maximum": 50000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum spend permitted per day.",
+            "format": "int32"
+          },
+          "dailyAtmSpend": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum ATM spend permitted per day.",
+            "format": "int32"
+          },
+          "dailyGamblingSpend": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum gambling spend permitted per day.",
+            "format": "int32"
+          },
+          "monthlySpend": {
+            "maximum": 500000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum spend permitted per month.",
+            "format": "int32"
+          }
+        }
+      },
+      "ScaContactlessLimits": {
+        "required": [
+          "cumulativeAmountLimit",
+          "transactionsCountLimit",
+          "transactionsCurrency"
+        ],
+        "type": "object",
+        "properties": {
+          "cumulativeAmountLimit": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "type": "number",
+            "description": "Maximum cumulative spend before Strong Customer Authentication is required.",
+            "format": "decimal"
+          },
+          "transactionsCountLimit": {
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of contactless transactions before Strong Customer Authentication is required.",
+            "format": "int32"
+          },
+          "transactionsCurrency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "description": "ISO currency code used when evaluating the cumulative amount limit."
+          }
+        }
+      },
+      "UpdateProductRequest": {
+        "type": "object",
+        "properties": {
+          "authorisationControls": {
+            "type": "object",
+            "$ref": "#/components/schemas/ProductAuthorisationControlsRequest",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Cards",
+      "description": "Operations for issuing and managing payment cards, including state transitions."
+    },
+    {
+      "name": "Products",
+      "description": "Operations for creating, retrieving, and managing card products."
+    }
+  ]
+}
