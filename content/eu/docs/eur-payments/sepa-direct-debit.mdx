@@ -1,26 +1,22 @@
 ---
 title: "SEPA Direct Debit"
 metaTitle: "SEPA Direct Debit"
-order: 4
+order: 5
 showPageMenu: true
 ---
 
 import EndpointBlock from "src/components/endpoint-block";
 import WebhookPlaceholder from 'src/components/webhook-placeholder';
-import WebhookSummary from 'src/components/webhook-summary'
 import Callout from "src/components/callout";
 import ExternalLink from 'src/components/external-link';
 
 ## SEPA Direct Debit
 
-<Callout colour="green">
-<h3>SEPA Direct Debit is coming soon</h3>
-<p>All information on this page describes a solution that is <strong>not yet live in production and therefore could change</strong>. This includes any endpoint and webhook details. The information is being provided early to aid you in integrating with our API in our EU simulation environment.</p>
+**SEPA Direct Debit** (**SDD**) is a pan-European payment scheme that enables organisations to collect euro-denominated payments from a payer’s account, provided the payer has authorised the collection in advance. The scheme is defined and maintained by the <ExternalLink href="https://www.europeanpaymentscouncil.eu/what-we-do/sepa-direct-debit">European Payments Council (EPC)</ExternalLink> and is available across SEPA-participating countries.
+
+<Callout colour="blue">
+This page describes <strong>SEPA Core Direct Debit only</strong>, where ClearBank acts as the <strong>debtor bank</strong>. In this model, ClearBank receives direct debit instructions from the scheme and processes the resulting payment.
 </Callout>
-
-SEPA Direct Debit (SDD) is a pan-European payment scheme that enables organisations to collect euro-denominated payments from a payer’s account, provided the payer has authorised the collection in advance. The scheme is defined and maintained by the <ExternalLink href="https://www.europeanpaymentscouncil.eu/what-we-do/sepa-direct-debit">European Payments Council (EPC)</ExternalLink> and is available across SEPA-participating countries.
-
-This page describes **SEPA Core Direct Debit only**, where ClearBank acts as the **debtor bank**. In this model, ClearBank receives direct debit instructions from the scheme and processes the resulting payment.
 
 SEPA Direct Debits are initiated by the payee (creditor) rather than the payer. This makes the scheme suitable for recurring payments, subscriptions, and variable-amount collections where a prior authorisation exists.
 
@@ -37,7 +33,7 @@ You are responsible for ensuring that:
 - Mandates are managed in accordance with the EPC's SEPA Core Direct Debit rulebook.
 
 <Callout colour="blue">  
-<strong>Note:</strong> ClearBank does not validate mandate existence or correctness when processing SDD collections. Responsibility for mandate management remains with the creditor.
+ClearBank does not validate mandate existence or correctness when processing SDD collections. Responsibility for mandate management remains with the creditor.
 </Callout>
 
 ### Pre-notification
@@ -69,7 +65,7 @@ At a high level, a SEPA Core Direct Debit follows these stages:
 Because processing is not immediate, you should design your integration to be **event-driven** and rely on webhooks to track the outcome of each collection across both pre-settlement and post-settlement stages.
 
 <Callout colour="blue">  
-<strong>Note:</strong> Scheme timelines are defined by the EPC SEPA Core Direct Debit rulebook and may change. You should not rely on fixed day counts when modelling payment states.
+Scheme timelines are defined by the EPC SEPA Core Direct Debit rulebook and may change. You should not rely on fixed day counts when modelling payment states.
 </Callout>
 
 ## Notification of SEPA Direct Debit payment collections
@@ -87,10 +83,6 @@ Depending on pre-settlement outcomes, the instruction may:
 
 On settlement, the debit is applied to the account and reflected in transaction reporting.
 
-### Inbound SDD message flow diagram
-
-![A message flow diagram showing which responses and webhooks you will receive after requesting to simulate an inbound direct debit.](/assets/images/diagrams/eu/sepa-direct-debit/sepa-dd-flow.svg)
-
 ### Associated webhooks with collections
 
 - **[SEPA DD Debit Payment Collection Pending](#sepa-dd-debit-payment-collection-pending-webhook)**: sent when ClearBank processes the inbound scheme instruction, confirms it is intended for your institution, and makes it available prior to settlement. You'll receive this at least one day before settlement (and up to 14 days in advance depending on scheme timelines).
@@ -102,9 +94,11 @@ On settlement, the debit is applied to the account and reflected in transaction 
 
 ### Overview
 
-SEPA Direct Debit has three 'R-flows': Refuse, Return, and Refund. Each R-flow represents an outcome in the payment lifecycle. The safest way to reconcile R-flows is by using canonical payment identifiers.
+SEPA Direct Debit has three 'R-flows': [**Refuse**](#refuse), [**Return**](#return), and [**Refund**](#refund). Each R-flow represents an outcome in the payment lifecycle. The safest way to reconcile R-flows is by using canonical payment identifiers.
 
-Certain R-flows are affected by your use of the POST /payments/sepa-dd/v1/r-message-instructions endpoint, which allows you to submit instructions to the scheme to refuse, return, or refund a SEPA Direct Debit collection.
+**Note**: **Reversals** are a creditor-initiated transaction and are not submitted through this endpoint. See [Reversal](#reversal) for details.
+
+Certain payments are affected by your use of the `POST /payments/sepa-dd/v1/r-message-instructions` endpoint, which allows you to submit instructions to the scheme to refuse, return, or refund a SEPA Direct Debit collection.
 
 For R-flow simulation details, refer to [Simulating SEPA Direct Debits](#simulating-sepa-direct-debits).
 
@@ -139,7 +133,7 @@ When this occurs, the collection proceeds to settlement and the associated debit
 As a result, you may observe both a debit and a corresponding credit for the same collection, together with webhook events associated with the refusal, settlement, and return lifecycle.
 
 <Callout colour="blue">
-  Our cut-off time follows daylight savings, so we recommend aligning to Central European Standard Time or Western Europe Standard Time on Windows, and Europe/Amsterdam if on Linux.
+Our cut-off time follows daylight savings, so we recommend aligning to Central European Standard Time or Western Europe Standard Time on Windows, and Europe/Amsterdam if on Linux.
 </Callout>
 
 #### Refusal reason code table
@@ -164,15 +158,19 @@ As a result, you may observe both a debit and a corresponding credit for the sam
 
 ### Return
 
-A return is a request submitted by you after a SEPA Direct Debit has settled, instructing the bank to return the funds back to the debtor. This must be requested within the scheme’s permitted timeframe (up to 5 working days after settlement).
+A return is a request you submit after a SEPA Direct Debit has settled, instructing the bank to return the funds to the debtor. This must be requested within the scheme’s permitted timeframe. Returns may be requested and received **up to 5 working days after the date of settlement**.
 
 A return can be submitted when you determine that a settled SEPA Direct Debit should be returned to the debtor, for example due to insufficient funds or account restrictions. You must specify a valid return reason code when submitting the request.
 
-Returns may be requested and received up to 5 working days after the date of settlement.
+A return request may fail during processing. If the applicable return timeframe has elapsed, ClearBank may attempt to preserve client intent by resubmitting the request as a refund, where permitted by scheme rules and timelines, maintaining the original reason code where possible. 
 
-Returns have standard reason codes to help you resolve and communicate the underlying reason for a return:
+As the collection has already settled, the original debit remains visible on the account. If the refund is successfully processed, a corresponding credit is applied. 
+
+You may therefore observe webhook events reflecting both the return and refund processing lifecycles for the same collection. 
 
 #### Return reason code table
+
+Returns have standard reason codes to help you resolve and communicate the underlying reason for a return:
 
 | Reason Code | Description                         |
 | ----------- | ----------------------------------- |
@@ -218,7 +216,7 @@ ClearBank executes refund requests submitted via the API and forwards them to th
 
 A reversal is initiated by the creditor PSP after settlement to reverse a previously settled debit, typically to correct errors such as duplicate collections.
 
-Reversals occur within a short scheme-defined timeframe following settlement (up to 5 business days) and result in the original debit being reversed and funds credited back to the debtor account.
+Reversals occur within a scheme-defined timeframe following settlement (up to 5 business days) and result in the original debit being reversed and funds credited back to the debtor account.
 
 #### Associated Reversal webhooks
 
@@ -300,7 +298,12 @@ ClearBank uses these webhooks to notify you of inbound SEPA Core Direct Debit ac
 
 You can simulate inbound SEPA Direct Debit collections and their corresponding R-flow scenarios in our simulation environment.
 
-To emulate an inbound SDD collection, call the [POST /payments/sepa-dd/v1/emulator/inbound-direct-debits](#simulate-an-inbound-sdd-payment-request) endpoint.
+To emulate an inbound SDD collection, call the [`POST /payments/sepa-dd/v1/emulator/inbound-direct-debits`](#simulate-an-inbound-sdd-payment-request) endpoint.
+
+### Inbound SDD message flow diagram
+
+![A message flow diagram showing which responses and webhooks you will receive after requesting to simulate an inbound direct debit.](/assets/images/diagrams/eu/sepa-direct-debit/sepa-dd-flow.svg)
+
 
 <EndpointBlock
   type="post"
@@ -369,9 +372,9 @@ To emulate an inbound SDD collection, call the [POST /payments/sepa-dd/v1/emulat
 
 #### Simulate a SEPA DD Refusal
 
-Before simulating a refusal, an inbound SDD must first be created via the [POST /payments/sepa-dd/v1/emulator/inbound-direct-debits](#simulate-an-inbound-sdd-payment-request) endpoint with a future-dated `requestedCollectionDate` (see [Simulate an inbound SDD payment request](#simulate-an-inbound-sdd-payment-request)).
+Before simulating a refusal, an inbound SDD must first be created via the [`POST /payments/sepa-dd/v1/emulator/inbound-direct-debits`](#simulate-an-inbound-sdd-payment-request) endpoint with a future-dated `requestedCollectionDate` (see [Simulate an inbound SDD payment request](#simulate-an-inbound-sdd-payment-request)).
 
-To simulate a SEPA DD refusal, call the [POST /payments/sepa-dd/v1/r-message-instructions](#manage-a-sepa-direct-debit-collection-endpoint) endpoint.
+To simulate a SEPA DD refusal, call the [`POST /payments/sepa-dd/v1/r-message-instructions`](#manage-a-sepa-direct-debit-collection-endpoint) endpoint.
 
 Fields must be populated with:
 
@@ -380,11 +383,11 @@ Fields must be populated with:
 
 #### Simulate a SEPA DD Return
 
-To simulate a SEPA DD return, call the [POST /payments/sepa-dd/v1/r-message-instructions](#manage-a-sepa-direct-debit-collection-endpoint) endpoint. Fields must be populated with an appropriate return reason code and the original payment ID set out in [POST /payments/sepa-dd/v1/emulator/inbound-direct-debits](#simulate-an-inbound-sdd-payment-request).
+To simulate a SEPA DD return, call the [`POST /payments/sepa-dd/v1/r-message-instructions`](#manage-a-sepa-direct-debit-collection-endpoint) endpoint. Fields must be populated with an appropriate return reason code and the original payment ID set out in [`POST /payments/sepa-dd/v1/emulator/inbound-direct-debits`](#simulate-an-inbound-sdd-payment-request).
 
 #### Simulate a SEPA DD Refund
 
-To simulate a SEPA DD refund, call the [POST /payments/sepa-dd/v1/r-message-instructions](#manage-a-sepa-direct-debit-collection-endpoint) endpoint. Fields must be populated with an appropriate refund reason code and the original payment ID set out in [POST /payments/sepa-dd/v1/emulator/inbound-direct-debits](#simulate-an-inbound-sdd-payment-request).
+To simulate a SEPA DD refund, call the [`POST /payments/sepa-dd/v1/r-message-instructions`](#manage-a-sepa-direct-debit-collection-endpoint) endpoint. Fields must be populated with an appropriate refund reason code and the original payment ID set out in [`POST /payments/sepa-dd/v1/emulator/inbound-direct-debits`](#simulate-an-inbound-sdd-payment-request).
 
 - Use reasonCode `MD06` to simulate a refund request initiated by the debtor within the first 8 weeks* of settlement.
 - Use reasonCode `MD01` to simulate an unauthorised refund where no valid mandate exists. These can be requested from 8 weeks up to 13 months* after settlement.
