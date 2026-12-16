@@ -14,7 +14,7 @@ import ExternalLink from 'src/components/external-link';
 
 **SEPA Direct Debit** (**SDD**) is a pan-European payment scheme that enables organisations to collect euro-denominated payments from a payer’s account, provided the payer has authorised the collection in advance. The scheme is defined and maintained by the <ExternalLink href="https://www.europeanpaymentscouncil.eu/what-we-do/sepa-direct-debit">European Payments Council (EPC)</ExternalLink> and is available across SEPA-participating countries.
 
-<Callout colour="blue">
+<Callout colour="green">
 This page describes <strong>SEPA Core Direct Debit only</strong>, where ClearBank acts as the <strong>debtor bank</strong>. In this model, ClearBank receives direct debit instructions from the scheme and processes the resulting payment.
 </Callout>
 
@@ -96,11 +96,13 @@ On settlement, the debit is applied to the account and reflected in transaction 
 
 SEPA Direct Debit has three 'R-flows': [**Refuse**](#refuse), [**Return**](#return), and [**Refund**](#refund). Each R-flow represents an outcome in the payment lifecycle. The safest way to reconcile R-flows is by using canonical payment identifiers.
 
-**Note**: **Reversals** are a creditor-initiated transaction and are not submitted through this endpoint. See [Reversal](#reversal) for details.
+**Note**: Reversals are a creditor-initiated transaction and are not submitted through this endpoint. See [**Reversal**](#reversal) for details.
 
 Certain payments are affected by your use of the `POST /payments/sepa-dd/v1/r-message-instructions` endpoint, which allows you to submit instructions to the scheme to refuse, return, or refund a SEPA Direct Debit collection.
 
-For R-flow simulation details, refer to [Simulating SEPA Direct Debits](#simulating-sepa-direct-debits).
+R-message instructions can only be submitted on TARGET business days. API requests submitted on non-TARGET days will be rejected.
+
+For R-flow simulation details, refer to [**Simulating SEPA Direct Debits**](#simulating-sepa-direct-debits).
 
 <EndpointBlock
   type="post"
