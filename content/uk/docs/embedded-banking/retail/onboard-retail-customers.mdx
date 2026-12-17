@@ -77,11 +77,6 @@ To do this, call the [**POST /customer-due-diligence/v1/retail/onboard**](#onboa
 
 If you conduct your own KYC and Anti-Money Laundering (AML) checks, you can create a retail customer directly. No ClearBank due diligence checks are performed, so you must supply the outcomes of your own checks in the request. The `kycAml` object, `taxDetails` (including at least one tax residency), `personalDetails` and `addressHistory` are all required.
 
-<Callout colour="green">
-<h2>Retail customers V2 is coming soon</h2>
-<p>All information in this section describes a solution that is <strong>not yet live in production and therefore could change</strong>. This includes any endpoint and webhook details. The information is being provided early to aid you in integrating with our API in our UK simulation environment.</p>
-</Callout>
-
 #### KYC and AML fields
 
 When you create a retail customer, you'll need to provide the outcomes of any KYC and AML checks you conduct on them. You can record these outcomes using the `kycAml` object. Guidance for each of the object's properties are listed below:
@@ -107,11 +102,25 @@ When you create a retail customer, you'll also need to provide their current add
   ]}
 />
 
-If you're still using our V1 retail customer endpoint, you can create a retail customer with it below. Once you've created a retail customer, you can [create a new FSCS-protected embedded banking account](/uk/docs/embedded-banking/retail/manage-retail-customers#create-an-embedded-banking-account) using their unique ID.
+<Callout colour="green">
+  <h2>Decommissioning notice</h2>
+  <p>
+    The v1 Retail Customer API has been deprecated and will be decommissioned on
+    <strong> 1 July 2027</strong>. <br/><br/>If you're currently using the <b>POST /v1/customers/retail</b> endpoint, migrate to the corresponding v2 Retail Customer endpoint by <strong>30 June 2027</strong>.
+    You can refer to our <a href="../api/versioning">versioning policy</a> and{" "}
+    <a href="../api/support-life-cycle"> support lifecycle information</a> for more information.
+  </p>
+
+  <p>
+    For new integrations, use the{" "} <strong><a href="#create-a-retail-customer-with-your-own-due-diligence"> v2 Retail Customer API</a></strong>.
+  </p>
+</Callout>
+
+**The following v1 endpoint is retained for existing integrations during migration**. After creating a retail customer, use their unique ID to [create a new FSCS-protected embedded banking account](/uk/docs/embedded-banking/retail/manage-retail-customers#create-an-embedded-banking-account).
 
 <EndpointBlock
   type="post"
-  title="Create a retail customer V1"
+  title="Create a retail customer v1"
   endpoints={[
     {
       path: "/v1/customers/retail",
