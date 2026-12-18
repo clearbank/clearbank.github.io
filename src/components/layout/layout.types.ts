@@ -6,4 +6,5 @@ export interface LayoutProps {
   data: any
   pageContext: any
   hideFooterNavigation?: boolean
+  articleBreadcrumb?: ReactNode
 }
