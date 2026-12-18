@@ -1410,13 +1410,19 @@
           "creditorAgent": {
             "$ref": "#/components/schemas/CreditorAgent"
           },
+          "chargeBearer":{
+            "type": "string",
+            "description": "Optional field controlling how transaction fees are paid. By default, intermediary transaction fees are deducted from the payment principal. If you provide 'DEBT', your institution can cover intermediary transaction fees by paying a fixed fee to ClearBank, protecting the overall payment principal. If you use 'DEBT', you must also provide '/PPRO/' in the instructionForDebtorAgent field for this to work. This feature can only be used by prior arrangement. Contact your Client Director for more details.",
+            "enum": ["DEBT"],
+            "example": "DEBT"
+          },
           "instructionForDebtorAgent": {
             "type": "string",
             "nullable": true,
-            "description": "Further information related to the processing of the payment instruction that may need to be acted upon by the debtor agent (depending on an agreement between the debtor and debtor agent). Financial institutions sending payments on behalf of their customers should populate their BIC in this field preceded by '/INST/' signifying that they are the instructing institution.",
+            "description": "Further information about processing the payment instruction for the debtor agent to act upon. If you use 'DEBT' in the chargeBearer field, you must provide '/PPRO/' in this field to protect the payment principal. To send payments on behalf of a customer, you should include their BIC in this field preceded by '/INST/' to indicate they are the instructing institution. You must use '/PPRO/' alongside '/INST/' when the preconditions for both are applicable.",
             "minLength": 0,
             "maxLength": 140,
-            "example": "Example further instruction text"
+            "example": "/PPRO//INST/CLRBGB12123"
           },
           "purpose": {
             "$ref": "#/components/schemas/Purpose"
