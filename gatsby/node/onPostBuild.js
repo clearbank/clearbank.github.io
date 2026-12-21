@@ -62,7 +62,10 @@ module.exports = async ({ reporter }) => {
   const rawUrl = repoPath => `${rawBaseUrl}/${repoPath}`
   const link = repoPath => `- [${repoPath}](${rawUrl(repoPath)})`
 
-  const contentFiles = walk(CONTENT_DIR, isMarkdown).map(toRepoPath).sort()
+  const contentFiles = walk(CONTENT_DIR, isMarkdown)
+  .map(toRepoPath)
+  .filter(repoPath => !/^content\/(uk|eu)\/direct(?:\/|\.mdx?$)/.test(repoPath))
+  .sort()
   const webhookFiles = walk(WEBHOOKS_DIR, isMarkdown).map(toRepoPath).sort()
   const endpointLinks = walk(ENDPOINTS_DIR, isJson)
     .sort()

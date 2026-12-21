@@ -4,7 +4,19 @@ const config = require('./config')
 env.config()
 
 const plugins = [
-  'gatsby-plugin-sitemap',
+  {
+  resolve: 'gatsby-plugin-sitemap',
+  options: {
+    excludes: [
+      '/uk/direct',
+      '/uk/direct/**',
+      '/eu/direct',
+      '/eu/direct/**',
+      '/homepage',
+      '/'
+    ]
+  }
+},
   'gatsby-plugin-sharp',
   {
     resolve: `gatsby-plugin-styled-components`,
