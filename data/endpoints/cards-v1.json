@@ -2,7 +2,7 @@
   "openapi": "3.0.2",
   "info": {
     "title": "ClearBank Card Management API",
-    "description": "API for issuing and managing payment cards.",
+    "description": "Use this API to issue and manage Cards",
     "version": "1.0.0"
   },
   "paths": {
@@ -11,14 +11,13 @@
         "tags": [
           "Cards"
         ],
-        "summary": "Issue a new card",
-        "description": "Issues a new payment card for a customer, linked to a specified account and card product. The caller must supply a unique client-generated identifier. On success the response contains the card identifier and the masked PAN.",
+        "description": "Issues a new card linked to the specified account and Card Product. You must provide a unique client-generated identifier in the id field. A successful response returns the card ID and masked primary account number (PAN).",
         "operationId": "issue-card",
         "parameters": [
           {
             "name": "Authorization",
             "in": "header",
-            "description": "Your access token obtained from External Gateway, as a bearer token.",
+            "description": "Bearer access token obtained from the External Gateway.",
             "schema": {
               "type": "string",
               "example": "****** token>>"
@@ -28,7 +27,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "RFC 4122-compliant UUID used for request-level idempotency and request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -39,7 +38,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "Digital signature for the HTTP request.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -49,7 +48,7 @@
           {
             "name": "Content-Digest",
             "in": "header",
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "Contains the SHA-256 hash of the request body, encoded in Base64.",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -59,7 +58,7 @@
           {
             "name": "Signature-Input",
             "in": "header",
-            "description": "This is a Dictionary Structured Header [RFC8941] containing the metadata for the requests Signature.",
+            "description": "A Dictionary Structured Header (RFC8941) containing the metadata used to create the request signature.",
             "schema": {
               "type": "string",
               "example": "sig=(\"@method\" \"@target-uri\" \"authorization\" \"x-idempotency-key\" \"content-digest\");keyid=\"207236b3-b69a-4192-baa7-3dd2992874f8\";created=1713800893;tag=\"fapi-2-request\""
@@ -68,7 +67,7 @@
           }
         ],
         "requestBody": {
-          "description": "The card issuance details.",
+          "description": "Details of the card to be issued.",
           "content": {
             "application/json": {
               "schema": {
@@ -118,7 +117,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -126,14 +125,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -202,7 +201,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -210,14 +209,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -259,7 +258,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -267,14 +266,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -297,14 +296,13 @@
         "tags": [
           "Cards"
         ],
-        "summary": "Get a card",
-        "description": "Retrieves the current details of a card, including its state, controls, and limits.",
+        "description": "Returns the card's current details, authorisation controls and spending limits.",
         "operationId": "get-card",
         "parameters": [
           {
             "name": "cardId",
             "in": "path",
-            "description": "The unique identifier of the card.",
+            "description": "The card identifier returned in the id field when the card is issued.",
             "required": true,
             "schema": {
               "type": "string"
@@ -323,7 +321,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -334,7 +332,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -394,7 +392,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -402,14 +400,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -442,7 +440,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -450,14 +448,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -483,7 +481,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -491,7 +489,7 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -538,7 +536,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -549,7 +547,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -559,7 +557,7 @@
           {
             "name": "Content-Digest",
             "in": "header",
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -613,7 +611,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -621,7 +619,7 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -670,7 +668,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -678,14 +676,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -711,7 +709,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -719,7 +717,7 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -777,7 +775,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -785,14 +783,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -813,7 +811,6 @@
     "/v1/cards/{cardId}/transitions": {
       "post": {
         "operationId": "update-card-state",
-        "summary": "Update card state",
         "description": "Transitions a card to a new state such as Active, Suspended, or Terminated. The transition is validated against the card's current state.",
         "tags": [
           "Cards"
@@ -842,7 +839,7 @@
             "name": "X-Idempotency-Key",
             "in": "header",
             "required": true,
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -853,7 +850,7 @@
             "name": "Signature",
             "in": "header",
             "required": true,
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -863,7 +860,7 @@
             "name": "Content-Digest",
             "in": "header",
             "required": true,
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -939,7 +936,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -947,7 +944,7 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -973,7 +970,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -981,14 +978,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1043,7 +1040,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1051,14 +1048,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1114,7 +1111,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -1125,7 +1122,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -1135,7 +1132,7 @@
           {
             "name": "Content-Digest",
             "in": "header",
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1213,7 +1210,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1221,14 +1218,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1254,7 +1251,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1262,14 +1259,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1339,11 +1336,11 @@
                     ],
                     "limits.singleTransaction": [
                       "'Single Transaction' must be greater than '0'.",
-                      "SingleTransaction must not exceed 25000."
+                      "SingleTransaction must not exceed 25,000."
                     ],
                     "limits.dailySpend": [
                       "'Daily Spend' must be greater than '0'.",
-                      "DailySpend must not exceed 50000."
+                      "DailySpend must not exceed 50,000."
                     ],
                     "limits.dailyAtmSpend": [
                       "'Daily Atm Spend' must be greater than '0'.",
@@ -1351,15 +1348,15 @@
                     ],
                     "limits.dailyGamblingSpend": [
                       "'Daily Gambling Spend' must be greater than '0'.",
-                      "DailyGamblingSpend must not exceed 10000."
+                      "DailyGamblingSpend must not exceed 10,000."
                     ],
                     "limits.monthlySpend": [
                       "'Monthly Spend' must be greater than '0'.",
-                      "MonthlySpend must not exceed 500000."
+                      "MonthlySpend must not exceed 500,000."
                     ],
                     "trustedDomains": [
                       "'Trusted Domains' must not be empty.",
-                      "TrustedDomains must be valid, HTTPS origins per RFC 6454 (e.g. https://example.com)."
+                      "TrustedDomains must be valid, HTTPS origins per RFC 6454 (for example, https://example.com)."
                     ]
                   }
                 }
@@ -1377,7 +1374,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1385,14 +1382,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1447,7 +1444,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -1458,7 +1455,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -1468,7 +1465,7 @@
           {
             "name": "Content-Digest",
             "in": "header",
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1529,7 +1526,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1537,14 +1534,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1570,7 +1567,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1578,14 +1575,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1627,7 +1624,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1635,14 +1632,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1695,7 +1692,7 @@
           {
             "name": "X-Idempotency-Key",
             "in": "header",
-            "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+            "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -1706,7 +1703,7 @@
           {
             "name": "Signature",
             "in": "header",
-            "description": "The HTTP Request's digital Signature.",
+            "description": "The HTTP Request's Digital Signature.",
             "schema": {
               "type": "string",
               "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
@@ -1716,7 +1713,7 @@
           {
             "name": "Content-Digest",
             "in": "header",
-            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+            "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
             "schema": {
               "type": "string",
               "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1755,7 +1752,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1763,14 +1760,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -1819,7 +1816,7 @@
                 }
               },
               "X-Idempotency-Key": {
-                "description": "Universally unique identifier (RFC4122 UID) for the request. Provides request level idempotency and allows request tracing.",
+                "description": "Universally unique identifier (UUID (RFC 4122)) for the request. Provides request level idempotency and allows request tracing.",
                 "schema": {
                   "type": "string",
                   "format": "uuid",
@@ -1827,14 +1824,14 @@
                 }
               },
               "Signature": {
-                "description": "The HTTP Request's digital Signature.",
+                "description": "The HTTP Request's Digital Signature.",
                 "schema": {
                   "type": "string",
                   "example": "sig=:MEUCIQC1d6wC9rc9FCFMa738GbgxbtFFPeWdcRnL0rrfELN2MAIgW8w57eo46Fl29C5CZ6SRAl2ouq9k/jQ79AkiUVI8OsQ=:"
                 }
               },
               "Content-Digest": {
-                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"sha-256\".",
+                "description": "The Content Digest contains a hashing algorithm and a hash of the message body, encoded as Base64. The hashing algorithm is always \"SHA-256\".",
                 "schema": {
                   "type": "string",
                   "example": "sha-256=:5hAiS5m/HigGV8+1dStqZj1zk1LfoegovJ0bx4Njoqs=:"
@@ -2030,7 +2027,7 @@
             "minimum": 1,
             "nullable": true,
             "type": "integer",
-            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25000 and the product limit.",
+            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25,000 and the product limit.",
             "format": "int32"
           },
           "contactless": {
@@ -2218,7 +2215,7 @@
         "properties": {
           "singleTransaction": {
             "type": "integer",
-            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25000 and the product limit.",
+            "description": "Maximum amount permitted for a single transaction. The upper limit is the lower of 25,000 and the product limit.",
             "format": "int32",
             "minimum": 1,
             "nullable": true

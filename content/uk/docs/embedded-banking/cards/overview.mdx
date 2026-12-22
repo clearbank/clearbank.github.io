@@ -14,15 +14,13 @@ import Callout from "src/components/callout";
 ## Cards
 
 <Callout colour="green">
-<h3>Cards are coming soon</h3>
-<p>All information on this page describes a solution that is <strong>not yet live in production and therefore could change</strong>. This includes any endpoint and webhook details. The information is being provided early to aid you in integrating with our API in our simulation environment.</p>
+<h2 className="paragon" style={{ marginTop: 0 }}>Cards are coming soon</h2>
+<p>All information on this page describes a solution that is <strong>not yet live in production and therefore could change</strong>. This includes any endpoint and webhook details. The information is being provided early to help you integrate with our API in our simulation environment.</p>
 </Callout>
 
-Cards allow you to offer payment cards to your customers as part of your Embedded Banking experience. 
+Our Cards API lets you offer payment cards to your customers as part of your Embedded Banking experience. 
 
 By integrating with our Cards APIs, you can issue and manage payment cards linked to customer accounts.
-
-### How Cards work
 
 Cards use three main components:
 
@@ -30,11 +28,13 @@ Cards use three main components:
 - **Products**: A card product defines card configuration and controls.
 - **Cards**: Individual cards are issued against a 
 
-### Key capabilities
+### Prerequisites
 
-Our Cards APIs let you issue and manage payment cards through your integration.
+Before issuing a card, you must:
 
-#### Card issuance
+- Have the required permissions to use the Cards API.
+- Be configured to authenticate through the External Gateway.
+- Have an eligible account to associate with the card.
 
 <EndpointBlock
   type="post"
@@ -47,12 +47,9 @@ Our Cards APIs let you issue and manage payment cards through your integration.
   ]}
 />
 
-
-#### Card management
-
 <EndpointBlock
   type="get"
-  title="Get a new card"
+  title="Retrieve existing card details"
   endpoints={[
     {
       path: "/v1/cards/{cardId}",
@@ -61,11 +58,9 @@ Our Cards APIs let you issue and manage payment cards through your integration.
   ]}
 />
 
-#### Card state management
-
 <EndpointBlock
   type="post"
-  title="Update card state"
+  title="Update a card's state"
   endpoints={[
     {
       path: "/v1/cards/{cardId}/transitions",
