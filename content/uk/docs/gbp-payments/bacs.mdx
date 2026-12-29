@@ -29,7 +29,7 @@ A full list of direct Bacs participants can be found on <ExternalLink href="http
 
 #### Non-working days
 
-Bacs does not operate on weekends or UK bank holidays. Only working days count towards the three-day cycle, so a file submitted on a Friday is processed on Monday and applied on Tuesday – five calendar days in total. You should allow for this when setting customer expectations around payment timings.
+Bacs does not operate on weekends or UK bank holidays (which may be amended by statute). Only working days count towards the three-day cycle, so a file submitted on a Friday is processed on Monday and applied on Tuesday – five calendar days in total. You should allow for this when setting customer expectations around payment timings.
 
 #### Notifying you of upcoming debits
 
@@ -40,8 +40,6 @@ When we receive a debit for one of your accounts on day 2 of the Bacs cycle, we'
 When we receive a credit for one of your accounts on day 2 of the Bacs cycle, we'll notify you via the [Bacs Direct Credit Inbound Payment Created](#bacs-direct-credit-inbound-payment-created-webhook) webhook, and display the pending payment in the ClearBank Portal.
 
 Bacs Direct Credits can be recalled by the originator until 4pm UK time on day 2 of the Bacs cycle. If this happens, we'll notify you via the [Bacs Direct Credit Recalled](#bacs-direct-credit-recalled-webhook) webhook, and the credit will not be applied to the destination account. Instead, on day 3 the credit is applied to your Bacs suspense account, and you'll receive a [Transaction Settled](#transaction-settled-webhook) webhook for the suspense account. The payment is then returned from the Bacs suspense account, and you'll receive a further [Transaction Settled](#transaction-settled-webhook) webhook. We recommend waiting until after 4pm UK time on day 2 before telling your customers about upcoming credits.
-
-Before a Direct Credit is settled, it undergoes regulatory screening. If it is flagged for review, you'll receive the [Bacs Direct Credit Inbound Payment Held](#bacs-direct-credit-inbound-payment-held-webhook) webhook, normally followed by a [Transaction Settled](#transaction-settled-webhook) webhook when the payment is released.
 
 <Callout colour="blue">
   <strong>Note:</strong> You may receive Inbound Payment Created webhooks for accounts that are closed or do not exist, or for Direct Debits whose Direct Debit Instruction has been cancelled. These payments should fail validation on entry day, and so you should not expect them to be applied to the account.
@@ -59,7 +57,7 @@ Credits are applied first, from 01:00 UTC, followed by debits, from 03:00 UTC. A
   <strong>Note:</strong> When a Direct Debit is applied to a virtual account, ClearBank checks the balance of the underlying real account only. It is your responsibility to ensure the virtual account itself has sufficient funds. If it does not, you should return the debit using the <a href="#return-a-bacs-payment-for-a-virtual-account">virtual account returns endpoint</a>.
 </Callout>
 
-If validation fails, the payment is not applied to the destination account. Instead, it is posted to your Bacs suspense account and ClearBank automatically creates a return through ARUCS (for credits) or ARUDD (for debits). You'll receive:
+If validation fails, the payment is not applied to the destination account. Instead, it is posted to your Bacs suspense account and ClearBank automatically creates a return through <ExternalLink href="https://www.bacs.co.uk/resources/glossary/">ARUCS</ExternalLink> (for credits) or <ExternalLink href="https://www.bacs.co.uk/resources/glossary/">ARUDD</ExternalLink> (for debits). You'll receive:
 
 * a [Transaction Settled](#transaction-settled-webhook) webhook for the Bacs suspense account, and
 * a [Bacs Direct Credit Return Created](#bacs-direct-credit-return-created-webhook) or [Bacs Direct Debit Return Created](#bacs-direct-debit-return-created-webhook) webhook.
@@ -68,20 +66,59 @@ Returned transactions go through their own three-day Bacs cycle. Once complete, 
 
 You can also return a payment yourself after it has been applied. See [Returning a Bacs payment](#returning-a-bacs-payment).
 
-### Webhook sequence summary
+### API events for each scenario
 
-The table below summarises which webhooks to expect, and when, for inbound Bacs payments to your accounts. Use the `BacsTransactionId` to correlate the webhooks for the same payment.
+The following lists show the API events for each scenario, in the order they occur. Use the `BacsTransactionId` to correlate the webhooks for the same payment.
 
-| When | Event | Direct Credit webhook | Direct Debit webhook |
-| ---- | ----- | --------------------- | -------------------- |
-| Day 2 | Payment received from Bacs | [Bacs Direct Credit Inbound Payment Created](#bacs-direct-credit-inbound-payment-created-webhook) | [Bacs Direct Debit Inbound Payment Created](#bacs-direct-debit-inbound-payment-created-webhook) |
-| Day 2 (until 4pm UK time) | Credit recalled by the originator | [Bacs Direct Credit Recalled](#bacs-direct-credit-recalled-webhook) | N/A |
-| Day 3 | Recalled credit applied to your Bacs suspense account, then returned | [Transaction Settled](#transaction-settled-webhook) (suspense account), followed by a further Transaction Settled webhook when returned | N/A |
-| Before settlement | Credit held for regulatory screening | [Bacs Direct Credit Inbound Payment Held](#bacs-direct-credit-inbound-payment-held-webhook) | N/A |
-| Day 3 | Payment applied to the account | [Transaction Settled](#transaction-settled-webhook) | [Transaction Settled](#transaction-settled-webhook) |
-| Day 3 | Payment failed validation and is returned automatically | [Transaction Settled](#transaction-settled-webhook) (suspense account) and [Bacs Direct Credit Return Created](#bacs-direct-credit-return-created-webhook) | [Transaction Settled](#transaction-settled-webhook) (suspense account) and [Bacs Direct Debit Return Created](#bacs-direct-debit-return-created-webhook) |
-| Day 3 (or 4) | You return the payment using the returns endpoints | [Transaction Settled](#transaction-settled-webhook) (debit to the customer's account), [Transaction Settled](#transaction-settled-webhook) (credit to your Bacs suspense account), and [Bacs Direct Credit Return Created](#bacs-direct-credit-return-created-webhook) | [Transaction Settled](#transaction-settled-webhook) (credit to the customer's account), [Transaction Settled](#transaction-settled-webhook) (Bacs suspense account), and [Bacs Direct Debit Return Created](#bacs-direct-debit-return-created-webhook) |
-| Day 5 (or 6) | Your return settles | [Transaction Settled](#transaction-settled-webhook) (debit to your Bacs suspense account) | [Transaction Settled](#transaction-settled-webhook) (credit to your Bacs suspense account) |
+#### Direct Credits
+
+Every Direct Credit scenario starts on day 2, when you receive a [Bacs Direct Credit Inbound Payment Created](#bacs-direct-credit-inbound-payment-created-webhook) webhook. The lists below show the events that follow depending on the specific scenario.
+
+##### Direct Credit is recalled before it is received
+
+1. Day 2 (until 4pm UK time): [Bacs Direct Credit Recalled](#bacs-direct-credit-recalled-webhook)
+2. Day 3: [Transaction Settled](#transaction-settled-webhook) (credit to your Bacs suspense account)
+3. [Transaction Settled](#transaction-settled-webhook) (when the credit is returned from your Bacs suspense account)
+
+##### Direct Credit fails validation
+
+1. Day 3: [Transaction Settled](#transaction-settled-webhook) (suspense account)
+2. Day 3: [Bacs Direct Credit Return Created](#bacs-direct-credit-return-created-webhook)
+3. [Transaction Settled](#transaction-settled-webhook) (suspense account, when the return completes its own three-day cycle)
+
+##### Direct Credit is received
+
+1. Day 3: [Transaction Settled](#transaction-settled-webhook) (payment applied to the account)
+
+##### Return a Direct Credit that has been received
+
+1. Day 3 (or 4): you call [POST /v1/Accounts/{accountId}/Transactions/Returns](#return-a-bacs-payment-for-a-real-account) or [POST /v1/Accounts/{accountId}/Virtual/{virtualAccountId}/Transactions/Returns](#return-a-bacs-payment-for-a-virtual-account)
+2. Day 3 (or 4): [Transaction Settled](#transaction-settled-webhook) (debit to the customer's account)
+3. Day 3 (or 4): [Transaction Settled](#transaction-settled-webhook) (credit to your Bacs suspense account)
+4. Day 3 (or 4): [Bacs Direct Credit Return Created](#bacs-direct-credit-return-created-webhook)
+5. Day 5 (or 6): [Transaction Settled](#transaction-settled-webhook) (debit to your Bacs suspense account)
+
+#### Direct Debits
+
+Every Direct Debit scenario starts on day 2, when you receive a [Bacs Direct Debit Inbound Payment Created](#bacs-direct-debit-inbound-payment-created-webhook) webhook. The lists below show the events that follow depending on the specific scenario.
+
+##### Direct Debit fails validation
+
+1. Day 3: [Transaction Settled](#transaction-settled-webhook) (suspense account)
+2. Day 3: [Bacs Direct Debit Return Created](#bacs-direct-debit-return-created-webhook)
+3. [Transaction Settled](#transaction-settled-webhook) (suspense account, when the return completes its own three-day cycle)
+
+##### Direct Debit is received
+
+1. Day 3: [Transaction Settled](#transaction-settled-webhook) (payment applied to the account)
+
+##### Return a Direct Debit that has been received
+
+1. Day 3 (or 4): you call [POST /v1/Accounts/{accountId}/Transactions/Returns](#return-a-bacs-payment-for-a-real-account) or [POST /v1/Accounts/{accountId}/Virtual/{virtualAccountId}/Transactions/Returns](#return-a-bacs-payment-for-a-virtual-account)
+2. Day 3 (or 4): [Transaction Settled](#transaction-settled-webhook) (debit to your Bacs suspense account)
+3. Day 3 (or 4): [Transaction Settled](#transaction-settled-webhook) (credit to the customer's account)
+4. Day 3 (or 4): [Bacs Direct Debit Return Created](#bacs-direct-debit-return-created-webhook)
+5. Day 5 (or 6): [Transaction Settled](#transaction-settled-webhook) (credit to your Bacs suspense account)
 
 ### Handling Direct Debit refunds and indemnity claims
 
@@ -89,9 +126,9 @@ If your customer notifies you they've been debited in error, they may be entitle
 
 Your institution should verify the reason for the payment error with your customer. If your institution agrees an error has taken place (more specifically, a deviation from the Bacs Direct Debit Rules), you should refund the customer from your own funds.
 
-If your institution believes the error was made by the billing company (also called Service User - the entity that requested the debit) you can contact ClearBank to raise an indemnity claim against the service user. If ClearBank agrees with your analysis, we'll raise a claim to the Bacs Direct Debit scheme on your behalf, which will return the funds to the debtor's account 14 business days later.
+If your institution believes the error was made by the billing company (also called Service User - the entity that requested the debit) you can contact ClearBank to raise an indemnity claim against the service user. If ClearBank agrees with your analysis, we'll raise a claim to the Bacs Direct Debit scheme on your behalf, which will return the funds to the account you specify 14 business days later.
 
-The billing company may challenge your indemnity claim. If so, you'll need to examine the merits of the claim and decide whether to accept or reject their challenge. If you accept (or do nothing) then the challenge will succeed and the claim will be cancelled. It is then for you to decide if the error was yours, or if there was no error (in this case, if your customer has made an error then there is no error for you to resolve). You would then have the right to reverse the refund you gave to your customer.
+The billing company may challenge your indemnity claim. If so, you'll need to examine the merits of the claim and decide whether to accept or reject their challenge. If you accept (or do nothing) then the challenge will succeed and the claim will be cancelled. It is then for you to decide if the error was yours. If there was no error, then the customer has likely requested a refund to which they are not entitled. You would then have the right to reverse the refund you gave to your customer. A customer can raise another refund claim for a different valid reason if appropriate.
 
 ### Message flows
 
@@ -169,7 +206,6 @@ The following webhooks will notify you about inbound Direct Credit transactions:
 
 - [Bacs Direct Credit Inbound Payment Created webhook](#bacs-direct-credit-inbound-payment-created-webhook)    
 - [Bacs Direct Credit Recalled webhook](#bacs-direct-credit-recalled-webhook)
-- [Bacs Direct Credit Inbound Payment Held webhook](#bacs-direct-credit-inbound-payment-held-webhook)
 - [Transaction Settled webhook](#transaction-settled-webhook)
 - [Bacs Direct Credit Return Created webhook](#bacs-direct-credit-return-created-webhook) (this can occur automatically if ClearBank returns a payment, or in response to the Bacs returns endpoint)
 
@@ -179,7 +215,6 @@ The following webhooks will notify you about inbound Direct Credit transactions:
 
 <WebhookPlaceholder render='bacs-direct-credit-inbound-payment-created-webhook-v2' />
 <WebhookPlaceholder render='bacs-direct-credit-recalled-webhook-v1' />
-<WebhookPlaceholder render='bacs-direct-credit-inbound-payment-held-webhook-v3' />
 <WebhookPlaceholder render='transaction-settled-webhook-v6' />
 <WebhookPlaceholder render='bacs-direct-credit-return-created-webhook-v4' />
 <WebhookPlaceholder render='bacs-unapplied-credit-received-webhook-v3' />
