@@ -1,0 +1,70 @@
+---
+title: "Card Authorisation Reversed Completed webhook"
+version: 1
+webhook: true
+---
+
+This webhook is published when an authorisation is reversed. The direction is always `Credit`.
+
+#### Request body
+
+```json
+{
+    "Type": "Card.Authorisation.Reversed",
+    "Version": 1,
+    "Payload": {...},
+    "Nonce":
+}
+```
+
+#### Payload
+
+| Element | Description |
+|---|---|
+| `EventId` | Unique event identifier for de-duplication.<br />Type: `string`<br />Format: GUID<br />Required |
+| `CreatedTime` | Time the source event was created.<br />Type: `string`<br />Format: date-time<br />Required |
+| `CustomerId` | Customer associated with the card.<br />Type: `string`<br />Format: GUID<br />Required |
+| `AccountId` | Account linked to the card.<br />Type: `string`<br />Format: GUID<br />Required |
+| `CardId` | Card involved in the reversal.<br />Type: `string`<br />Required |
+| `CardLastFour` | Last four digits of the card number.<br />Type: `string`<br />Pattern: `^[0-9]{4}$`<br />Required |
+| `CardProductId` | Card product or programme identifier.<br />Type: `string`<br />Required |
+| `TransactionDirection` | Transaction direction.<br />Type: `string`<br />Value: `Credit`<br />Required |
+| `ReversedAmount` | Full or partial amount released from the original authorisation.<br />Type: `number`<br />Required |
+| `TransactionCurrency` | Non-empty transaction currency code; no fixed set is enforced.<br />Type: `string`<br />Min. length: `1`<br />Required |
+| `AuthorisationId` | Original authorisation identifier, when supplied.<br />Type: `string` or `null`<br />Format: GUID<br />Optional |
+| `PreviousRelatedEventId` | Previous transaction event identifier, when supplied.<br />Type: `string` or `null`<br />Optional |
+| `IncrementalChainTokens` | Incremental authorisation transaction tokens, when supplied.<br />Type: array of `string` or `null`<br />Optional |
+
+
+#### Example Card Authorisation Reversed Completed webhook request body
+
+```json
+{
+  "Type": "Card.Authorisation.Reversed",
+  "Version": 1,
+  "Payload": {
+    "EventId": "8f5668ac-99cd-4860-b9a0-e7d20f9f5ae6",
+    "CreatedTime": "2024-07-19T13:31:30.8789344Z",
+    "CustomerId": "56de3483-a569-42eb-90cc-acf59661356f",
+    "AccountId": "b7e2c8a1-4c2d-4e2a-9e8b-2f6e7b1d9c3a",
+    "CardId": "card-123",
+    "CardLastFour": "1234",
+    "CardProductId": "standard-debit-card",
+    "TransactionDirection": "Credit",
+    "ReversedAmount": 25.00,
+    "TransactionCurrency": "GBP",
+    "AuthorisationId": null,
+    "PreviousRelatedEventId": null,
+    "IncrementalChainTokens": null
+  },
+  "Nonce": 1082937279
+}
+```
+
+#### Example webhook response
+
+```json
+{
+  "Nonce": 1082937279
+}
+```
