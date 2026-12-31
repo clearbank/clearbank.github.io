@@ -1,0 +1,188 @@
+---
+title: "Cards"
+metaTitle: "Cards product overview"
+order: 1
+showPageMenu: true
+---
+
+import EndpointBlock from "src/components/endpoint-block";
+import WebhookPlaceholder from 'src/components/webhook-placeholder';
+import WebhookSummary from 'src/components/webhook-summary'
+import Callout from "src/components/callout";
+
+
+## Cards
+
+<Callout colour="green">
+  <h2 className="paragon" style={{ marginTop: 0 }}>
+  Cards are coming soon
+  </h2>
+  <p>
+    All information on this page describes a solution that is <strong>not yet live in production and therefore could change</strong>. This includes any endpoint and webhook details. The information is being provided early to help you integrate with our API in our simulation environment.
+  </p>
+</Callout>
+
+Our Cards API lets you offer payment cards to your customers as part of your Embedded Banking experience. 
+
+By integrating with our Cards APIs, you can issue and manage payment cards linked to customer accounts.
+
+{/* TO CONFIRM:
+
+A card allows your customer to conduct transactions and can be physical or virtual. You can also issue cards for use in digital wallets. 
+
+*/}
+
+## Overview
+
+Cards use three main components:
+
+- **Accounts**: Cards are linked to customer accounts, allowing cardholders to spend funds held in those accounts.
+- **Products**: A card product defines card configuration and controls associated with a card.
+- **Cards**: Individual cards are issued against an eligible ClearBank account. 
+
+### Card details
+
+{/* Good to insert a mock up card image here */}
+
+Cards have identifying and security information, including:
+
+- **Name**: The cardholder's name.
+- **Primary account number (PAN)**: The card's identifying number. For example... It identifies the card network, issuing bank, and cardholder account.
+- **Expiration date**: The date when the card expires.
+- **Card verification code (CVC)**: A security code that appears on the back of the card. Usually used for transactions where the card is "not present". Also known as the card verification value (CVV2). 
+
+{/* TO CONFIRM:
+
+Cards also require a **personal identification number (PIN)**. This is typically a four-digit passcode, used to authorise payments and cash withdrawals.
+
+Do all cards require a pin? How are PINs set and managed? Is PIN management in the API? */}
+
+This endpoint returns selected card details, rather than exposing all sensitive card credentials such as ...
+
+{/** TO DO: is this part of scope at launch?
+ 
+### Physical and virtual cards
+
+The Cards API recognises two card forms:
+
+- **Physical**: A card issued in a traditional physical form.
+- **Virtual**: A card with no physical component. **/}
+
+## Getting started
+
+### Prerequisites
+
+Before issuing a card, you must:
+
+- Have the required permissions to use the Cards API.
+- Be configured to authenticate through the External Gateway.
+- Have an eligible account to associate with the card.
+
+<EndpointBlock
+  type="post"
+  title="Issue a new card"
+  endpoints={[
+    {
+      path: "/v1/cards",
+      version: "1.0.0"
+    }
+  ]}
+/>
+
+<EndpointBlock
+  type="get"
+  title="Retrieve existing card details"
+  endpoints={[
+    {
+      path: "/v1/cards/{cardId}",
+      version: "1.0.0"
+    }
+  ]}
+/>
+
+## Managing cards
+
+You can retrieve card details, update card controls and limits, and initiate card-state transitions.
+
+<EndpointBlock
+  type="patch"
+  title="Update a card"
+  endpoints={[
+    {
+      path: "/v1/cards/{cardId}",
+      version: "1.0.0"
+    }
+  ]}
+/>
+
+### Card lifecycle
+
+![Description of the card lifecycle](/assets/images/diagrams/uk/cards/card-lifecycle.svg)
+
+Cards can be in any of the following states:
+
+- `Active`
+- `Suspended`
+- `Terminated`
+- `Unactivated`
+- `Limited`
+- `Unsupported`
+
+After issuance, a card will switch between different states up until expiry.
+
+<EndpointBlock
+  type="post"
+  title="Update a card's state"
+  endpoints={[
+    {
+      path: "/v1/cards/{cardId}/transitions",
+      version: "1.0.0"
+    }
+  ]}
+/>
+
+TO DO: Confirm these assumptions 
+
+#### Activation
+
+A card must be activated before use. Cards are not active upon issuance.
+
+To activate a card...
+
+#### Suspend, limit or terminate a card
+
+To make a card temporarily non-functional, you can limit or suspend it. 
+
+A limited card is non-functional for all transactions except card-on-file transactions, such as Buy Now Pay Later installment payments or recurring charges, like standing orders. 
+
+A suspended card is non-functional for all transactions. 
+
+Limited and suspended cards can be transitions back to `Active`.
+
+Termimated state cards are permanently non-functional and cannot be reactivated.
+
+#### Expiration
+
+When a card reaches its expiry date, it is terminated automatically. 
+
+### Lost, stolen or damaged cards
+
+If a card is reported lost, stolen or damaged, you/ users might need to limit, suspend, terminate and reissue or replace the card. 
+
+For a **lost** or **stolen** card:
+- reissue the card with a new PAN.
+
+To reissue....
+
+For a **damaged** card:
+- replace the card. 
+
+A replaced card has the same PAN but new CVV2 and expiration date. The damaged card does not need to be suspended or terminated immediately.
+
+To replace a damaged card....
+
+## Explore Cards webhooks
+
+<WebhookPlaceholder render="cards/cards-authorisation-reversed-completed-event" />
+
+<WebhookPlaceholder render="cards/cards-refund-approved-completed-event" />
